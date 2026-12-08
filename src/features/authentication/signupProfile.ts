@@ -44,6 +44,15 @@ export interface SignupProfile {
    * it is what makes two areas comparable before either has shared a location.
    */
   streetName: string;
+  /**
+   * What kind of account this is. A vendor gets a shop profile and a WhatsApp
+   * number that buyers can reach them on; everyone else is just a neighbour.
+   */
+  accountType: 'user' | 'vendor';
+  /** The shop's name, when it differs from the person's. */
+  businessName: string;
+  /** Digits as typed. Normalised to a wa.me-ready number by the server. */
+  whatsappPhone: string;
 }
 
 const EMPTY: SignupProfile = {
@@ -51,6 +60,9 @@ const EMPTY: SignupProfile = {
   age: null,
   interests: [],
   streetName: '',
+  accountType: 'user',
+  businessName: '',
+  whatsappPhone: '',
 };
 
 let profile: SignupProfile = { ...EMPTY };
@@ -70,6 +82,9 @@ export function setSignupProfile(patch: Partial<SignupProfile>): void {
     next.displayName === profile.displayName &&
     next.age === profile.age &&
     next.streetName === profile.streetName &&
+    next.accountType === profile.accountType &&
+    next.businessName === profile.businessName &&
+    next.whatsappPhone === profile.whatsappPhone &&
     next.interests.join('\u0000') === profile.interests.join('\u0000')
   ) {
     return;
@@ -92,7 +107,12 @@ export function clearSignupProfile(): void {
  * and a password — the server rejects an empty PATCH with a 400 by design.
  */
 export function hasSignupProfile(): boolean {
-  return Boolean(profile.displayName.trim()) || profile.age !== null || profile.interests.length > 0;
+  return (
+    Boolean(profile.displayName.trim()) ||
+    profile.age !== null ||
+    profile.interests.length > 0 ||
+    Boolean(profile.whatsappPhone.trim())
+  );
 }
 
 /** Exactly the fields the backend accepts. Omits anything the user left blank. */

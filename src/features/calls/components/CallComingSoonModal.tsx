@@ -84,13 +84,13 @@ export default function CallComingSoonModal() {
               <X size={16} />
             </button>
 
-            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400/25 to-sky-500/25 ring-1 ring-white/15">
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400/25 to-emerald-500/25 ring-1 ring-white/15">
               <Icon size={28} className="text-emerald-300" />
             </div>
 
             <div className="mb-2 flex items-center justify-center gap-2">
               <Sparkles size={14} className="text-emerald-300" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-300/90">
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300/90">
                 Coming soon
               </span>
               <Sparkles size={14} className="text-emerald-300" />
@@ -106,7 +106,7 @@ export default function CallComingSoonModal() {
 
             <button
               onClick={dismiss}
-              className="w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-sky-500 px-5 py-3 text-sm font-semibold text-[#04110c] transition active:scale-[0.98]"
+              className="w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-500 px-5 py-3 text-sm font-semibold text-[#04110c] transition active:scale-[0.98]"
             >
               Got it
             </button>

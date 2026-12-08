@@ -15,9 +15,9 @@ export function Card({
   const baseStyles = 'rounded-2xl p-4 transition-all duration-200 overflow-hidden';
   
   const variants = {
-    default: 'bg-white dark:bg-[#111214] border border-zinc-100 dark:border-zinc-800 shadow-sm',
-    flat: 'bg-zinc-50 dark:bg-zinc-900',
-    outline: 'bg-transparent border border-zinc-200 dark:border-zinc-800'
+    default: 'bg-white dark:bg-[#111315] border border-neutral-100 dark:border-neutral-800 shadow-sm',
+    flat: 'bg-neutral-50 dark:bg-neutral-900',
+    outline: 'bg-transparent border border-neutral-200 dark:border-neutral-800'
   };
 
   return (

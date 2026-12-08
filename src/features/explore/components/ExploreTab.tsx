@@ -3,61 +3,27 @@
 // wrote to a `/notifications` collection the backend no longer reads — so the
 // notification was created and then never seen by anyone. One writer, one
 // source of truth.
-import React, { useState, useEffect } from 'react';
+import React, { useState, } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Compass, MapPin, MessageSquare, Bookmark, Plus, X, Sparkles, ShieldAlert, Check, CheckCheck, SlidersHorizontal, Filter } from 'lucide-react';
-import { db, auth, collection, addDoc, query, orderBy, onSnapshot, doc, getDoc, getDocs, updateDoc, setDoc, deleteDoc, uploadToStorage } from '../../../firebase';
-import { createNotification } from '../../notifications/services/createNotification';
+import { Compass, MapPin, X, Sparkles, ShieldAlert, SlidersHorizontal, Filter } from 'lucide-react';
+import { auth, } from '../../../firebase';
+import { } from '../../notifications/services/createNotification';
 import { Neighbor } from '../../../types';
-import { aiApi } from '../../../lib/api';
-import { useMapsLibrary } from '@vis.gl/react-google-maps';
+import { } from '../../../lib/api';
+import { } from '@vis.gl/react-google-maps';
+import ExploreFilterPanel from './sections/ExploreFilterPanel';
+import PeopleYouMayLike from './sections/PeopleYouMayLike';
+import LocalEventsSection from './sections/LocalEventsSection';
+import PopularPlacesSection from './sections/PopularPlacesSection';
+import InterestPicksSection from './sections/InterestPicksSection';
+import CreateCommunityModal from './sections/CreateCommunityModal';
+import NewPostModal from './sections/NewPostModal';
+import IcebreakersPanel from './sections/IcebreakersPanel';
+import { useExploreFilters } from '../hooks/useExploreFilters';
+import { useExploreFeed } from '../hooks/useExploreFeed';
+import { useLiveMeetupPlaces } from '../hooks/useLiveMeetupPlaces';
 
-interface Post {
-  id: string;
-  authorId: string;
-  authorName: string;
-  authorEmoji: string;
-  authorColor: string;
-  type: 'post' | 'event' | 'community_update';
-  content: string;
-  mediaUrl?: string;
-  likes: string[]; // User IDs
-  saves: string[]; // User IDs
-  comments: Array<{
-    id: string;
-    authorName: string;
-    authorEmoji: string;
-    text: string;
-    timestamp: string;
-  }>;
-  distanceMeters: number;
-  streetName: string;
-  timestamp: string;
-  communityId?: string;
-}
-
-interface Community {
-  id: string;
-  name: string;
-  category: 'campus' | 'neighborhood' | 'estate' | 'professional' | 'professional' | 'general';
-  description: string;
-  memberCount: number;
-  locationName: string;
-  image: string;
-  moderator: string;
-  isCustom?: boolean;
-}
-
-interface CrossedPath {
-  id: string;
-  neighborId: string;
-  neighborName: string;
-  neighborEmoji: string;
-  neighborColor: string;
-  locationName: string;
-  timestamp: string;
-}
-
+import { Post, Community, CrossedPath } from '../types';
 interface ExploreTabProps {
   currentUser: any;
   userCoords: { lat: number; lng: number } | null;
@@ -93,1124 +59,91 @@ const ExploreTab = React.memo(function ExploreTab({
   const [exploreSubTab, setExploreSubTab] = useState<'proximity' | 'meetups' | 'crossed' | 'safety'>('proximity');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('Proximity filter search');
-  const [showAdvancedSafety, setShowAdvancedSafety] = useState(false);
+  // The filter panel used to be permanently open, so the first thing anyone saw
+  // on Explore was a control panel rather than people. It is a drawer now.
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [] = useState(false);
 
 
 
-  // --- STATE FOR DISCOVERY FEED ---
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [showNewPostModal, setShowNewPostModal] = useState(false);
-  const [newPostType, setNewPostType] = useState<'post' | 'event' | 'community_update'>('post');
-  const [newPostContent, setNewPostContent] = useState('');
-  const [newPostMedia, setNewPostMedia] = useState('');
-  const [feedDistance, setFeedDistance] = useState<number>(1500); // meters slider filter
-  const [commentingPostId, setCommentingPostId] = useState<string | null>(null);
-  const [commentText, setCommentText] = useState('');
-  const [postIdForSharing, setPostIdForSharing] = useState<string | null>(null);
 
-  // --- STATE FOR COMMUNITIES ---
-  const [joinedCommunityIds, setJoinedCommunityIds] = useState<string[]>(['comm-1', 'comm-3']);
-  const [selectedCommunityId, setSelectedCommunityId] = useState<string | null>(null);
-  const [communityAnnouncment, setCommunityAnnouncement] = useState('');
-  const [communityDiscussions, setCommunityDiscussions] = useState<Record<string, Array<{id: string, authorName: string, text: string, time: string}>>>({
-    'comm-1': [
-      { id: 'cd-1', authorName: 'Tunde Yaba', text: 'Does anyone know if the local market is open today?', time: '2 hours ago' },
-      { id: 'cd-2', authorName: 'Chidi Lekki', text: 'Yes, it is open until 6pm.', time: '1 hour ago' }
-    ]
+  const {
+    allInterests,
+    communities,
+    communityDiscussions,
+    feedDistance,
+    generatingIcebreakerForNeighbor,
+    handleAddCommunityDiscussion,
+    handleCreateCommunity,
+    handleCreatePost,
+    handleSavePost,
+    handleSendIcebreakerMessage,
+    handleToggleEmergencyHide,
+    icebreakers,
+    isEmergencyHide,
+    isFriendsOnly,
+    isGhostMode,
+    joinedCommunityIds,
+    newCommCategory,
+    newCommDescription,
+    newCommImage,
+    newCommName,
+    newCommunityDiscussionText,
+    newPostContent,
+    newPostMedia,
+    newPostType,
+    posts,
+    privacyBlockCrossed,
+    privacyFuzzyLocation,
+    radarFilterAgeRange,
+    radarFilterAvailability,
+    radarFilterGender,
+    radarFilterInterest,
+    selectedCommunityId,
+    setFeedDistance,
+    setGeneratingIcebreakerForNeighbor,
+    setIsFriendsOnly,
+    setIsGhostMode,
+    setJoinedCommunityIds,
+    setNewCommCategory,
+    setNewCommDescription,
+    setNewCommImage,
+    setNewCommName,
+    setNewCommunityDiscussionText,
+    setNewPostContent,
+    setNewPostMedia,
+    setNewPostType,
+    setPrivacyBlockCrossed,
+    setPrivacyFuzzyLocation,
+    setRadarFilterAgeRange,
+    setRadarFilterAvailability,
+    setRadarFilterGender,
+    setRadarFilterInterest,
+    setSelectedCommunityId,
+    setShowCreateCommunityModal,
+    setShowNewPostModal,
+    showCreateCommunityModal,
+    showNewPostModal,
+    showToast,
+    sortedDiscoverableNeighbors,
+    toastMessage,
+    crossedPathsData
+  } = useExploreFeed({
+    currentUser, neighbors, onOpenNeighborChat, onSendDirectMessage, selectedPreset, triggerBeep,
   });
-  const [newCommunityDiscussionText, setNewCommunityDiscussionText] = useState('');
-
-  // --- STATE FOR AI ICEBREAKER ---
-  const [generatingIcebreakerForNeighbor, setGeneratingIcebreakerForNeighbor] = useState<Neighbor | null>(null);
-  const [icebreakers, setIcebreakers] = useState<string[]>([]);
-  const [loadingIcebreakers, setLoadingIcebreakers] = useState(false);
-  const [customStarterText, setCustomStarterText] = useState('');
-
-  // --- STATE FOR TRUST AND SAFETY ---
-  const [isGhostMode, setIsGhostMode] = useState(false);
-  const [isFriendsOnly, setIsFriendsOnly] = useState(false);
-  const [isEmergencyHide, setIsEmergencyHide] = useState(false);
-  const [reportedUser, setReportedUser] = useState<string | null>(null);
-  const [reportReason, setReportReason] = useState('');
-  const [blockedUsers, setBlockedUsers] = useState<string[]>([]);
-  const [privacyBlockCrossed, setPrivacyBlockCrossed] = useState(false);
-  const [privacyFuzzyLocation, setPrivacyFuzzyLocation] = useState(false);
-
-  // --- COMPONENT LEVEL FEEDBACK ---
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // --- GOOGLE MAPS PLACES API MEETUP SYSTEM ---
-  /**
-   * A real, publicly accessible place.
-   *
-   * ## Why `rating` and `openNow` are nullable
-   *
-   * They used to be required, and the code that built spots filled the gaps with
-   * invented values: `rating: data.rating || 4.5`, `userRatingCount: 15`, and
-   * `openNow: 'Open Now'` unconditionally. The card then rendered them as
-   * "⭐ 4.5" and a green "🟢 Open Now" — presented to the user as facts about a
-   * particular venue, on the strength of nothing at all.
-   *
-   * Making them nullable forces every reader to decide what to do when the value
-   * is missing. The UI now shows the rating only when the places API actually
-   * returned one, and says "Hours unknown" rather than claiming the place is open.
-   * A missing value is honest; a default is a guess dressed as data.
-   *
-   * ## Why `sec` is gone
-   *
-   * It held a safety assurance derived purely from the venue's *category* —
-   * "Active Security & Bright Indoor Lighting" for any café, "24/7 CCTV & Mall
-   * Guards" for any shopping mall. Google Places does not report CCTV coverage.
-   * Those strings were never rendered anywhere, so removing them costs nothing and
-   * removes a fabricated safety guarantee from the codebase entirely.
-   *
-   * `userRatingCount` is likewise nullable: it was defaulted to 15/12 and used to
-   * order the list, so invented figures were silently deciding which venues a user
-   * saw first.
-   */
-  interface MeetupSpot {
-    id: string;
-    name: string;
-    desc: string;
-    address: string;
-    distanceMeters: number;
-    /** Null when the places API did not report one. Never defaulted. */
-    rating: number | null;
-    /** Null when unknown. Never defaulted. */
-    userRatingCount: number | null;
-    type: string;
-    img: string | null;
-    /** Null when unknown — shown as "Hours unknown", never assumed open. */
-    openNow?: string | null;
-    lat: number;
-    lng: number;
-  }
-
-
-  /**
-   * The venue's opening status, as a fact or not at all.
-   *
-   * The Places API exposes `currentOpeningHours.openNow`; when it is absent we
-   * return null rather than assuming. The card used to hardcode the string
-   * "Open Now" and paint it green for every venue, so a user could be sent to a
-   * closed venue — including a shop or library whose whole purpose as a meetup
-   * spot is being open and staffed when they arrive.
-   */
-  const openNowFor = (place: any): 'Open Now' | 'Closed' | null => {
-    const flag = place?.currentOpeningHours?.openNow;
-    if (flag === true) return 'Open Now';
-    if (flag === false) return 'Closed';
-    return null;
-  };
-
-  const placesLib = useMapsLibrary('places');
-  const [liveMeetupSpots, setLiveMeetupSpots] = useState<MeetupSpot[]>([]);
-  const [loadingPlaces, setLoadingPlaces] = useState<boolean>(false);
-  const [placesApiError, setPlacesApiError] = useState<string | null>(null);
-  /**
-   * Why the places list is empty, or null when it is not.
-   *
-   * Replaced an `isFallbackMode` boolean that was written in four places and read
-   * in none — the app knew it was showing fallback data and never said so. A
-   * reason string forces the UI to have something honest to display.
-   */
-  const [placesUnavailableReason, setPlacesUnavailableReason] = useState<string | null>(null);
-
-  const getDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
-    const R = 6371000; // meters
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLng = (lng2 - lng1) * Math.PI / 180;
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-              Math.sin(dLng / 2) * Math.sin(dLng / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c;
-  };
-
-  /**
-   * Never invent a venue. Returns nothing, deliberately.
-   *
-   * ## What used to be here
-   *
-   * This function *fabricated* places: it concatenated real street names with
-   * generic suffixes ("Ahmadu Bello Way Cafe & Workspace"), attached invented
-   * ratings (4.8) and invented review counts (242), pulled stock photos from
-   * Unsplash, and offset them a few hundred metres from the user's GPS position so
-   * they looked genuinely nearby.
-   *
-   * It attached **safety claims** to those invented places — "Active Security &
-   * Bright Indoor Lighting", "24/7 CCTV & Mall Guards".
-   *
-   * It ran whenever Google Places returned nothing or failed, which is the normal
-   * case without Places billing enabled. `isFallbackMode` was set in four places
-   * and read in none, so nothing told the user the list was fiction.
-   *
-   * A user could therefore be shown a reassuring, well-lit "Café & Workspace" with
-   * verified-looking security, at a real street address, that does not exist — and
-   * be encouraged to meet a stranger there. On a personal-safety feature that is
-   * the most dangerous thing this file could do.
-   *
-   * ## The rule
-   *
-   * A place in this list must come from a real data source. If we cannot get real
-   * places, we say so and show nothing. An empty screen beats a credible lie.
-   */
-  const noPlacesAvailable = (): MeetupSpot[] => [];
-
-  // User's current live GPS coordinates obtained directly from the device
-  const [liveGpsCoords, setLiveGpsCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [liveGpsError, setLiveGpsError] = useState<string | null>(null);
-  const [isFetchingGps, setIsFetchingGps] = useState<boolean>(false);
-  const placesRetryCount = React.useRef<number>(0);
-
-  const fetchLiveGpsCoords = () => {
-    if (!navigator.geolocation) {
-      if (userCoords && userCoords.lat && userCoords.lng) {
-        setLiveGpsCoords({ lat: userCoords.lat, lng: userCoords.lng });
-        setLiveGpsError(null);
-      } else {
-        setLiveGpsError("Unable to determine your current location. Please enable GPS and try again.");
-      }
-      return;
-    }
-    setIsFetchingGps(true);
-    setLiveGpsError(null);
-
-    const onGpsSuccess = (position: GeolocationPosition) => {
-      const { latitude, longitude } = position.coords;
-      if (latitude && longitude) {
-        setLiveGpsCoords({ lat: latitude, lng: longitude });
-        setLiveGpsError(null);
-      } else {
-        if (userCoords && userCoords.lat && userCoords.lng) {
-          setLiveGpsCoords({ lat: userCoords.lat, lng: userCoords.lng });
-          setLiveGpsError(null);
-        } else {
-          setLiveGpsError("Unable to determine your current location. Please enable GPS and try again.");
-        }
-      }
-      setIsFetchingGps(false);
-    };
-
-    navigator.geolocation.getCurrentPosition(
-      onGpsSuccess,
-      (error) => {
-        console.warn("High-accuracy GPS fetch failed, trying standard-accuracy backup...", error);
-        navigator.geolocation.getCurrentPosition(
-          onGpsSuccess,
-          (fbError) => {
-            console.warn("Safe Meetups GPS fetch note (handled):", fbError);
-            if (userCoords && userCoords.lat && userCoords.lng) {
-              setLiveGpsCoords({ lat: userCoords.lat, lng: userCoords.lng });
-              setLiveGpsError(null);
-            } else {
-              setLiveGpsError("Unable to determine your current location. Please enable GPS and try again.");
-            }
-            setIsFetchingGps(false);
-          },
-          { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
-        );
-      },
-      { enableHighAccuracy: true, timeout: 3000, maximumAge: 0 }
-    );
-  };
-
-  const centerCoords = liveGpsCoords;
-
-  // Synchronize activeCategory with exploreSubTab
-  useEffect(() => {
-    if (activeCategory === 'Proximity filter search') {
-      setExploreSubTab('proximity');
-    } else if (activeCategory === 'MeetUps' || activeCategory === 'Meetups') {
-      setExploreSubTab('meetups');
-    } else if (activeCategory === 'Crossed Paths') {
-      setExploreSubTab('crossed');
-    } else if (activeCategory === 'Safety & Privacy') {
-      setExploreSubTab('safety');
-    }
-  }, [activeCategory]);
-
-  useEffect(() => {
-    if (exploreSubTab === 'meetups') {
-      fetchLiveGpsCoords();
-
-      if (navigator.geolocation) {
-        const watchId = navigator.geolocation.watchPosition(
-          (position) => {
-            const { latitude, longitude } = position.coords;
-            if (latitude && longitude) {
-              setLiveGpsCoords((prev) => {
-                if (!prev) {
-                  return { lat: latitude, lng: longitude };
-                }
-                const dist = getDistance(prev.lat, prev.lng, latitude, longitude);
-                if (dist > 50) {
-                  // User's location changed significantly (> 50m)
-                  return { lat: latitude, lng: longitude };
-                }
-                return prev;
-              });
-              setLiveGpsError(null);
-            }
-          },
-          (error) => {
-            console.warn("GPS watch position error in meetups:", error);
-          },
-          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-        );
-
-        return () => {
-          navigator.geolocation.clearWatch(watchId);
-        };
-      }
-    }
-  }, [exploreSubTab]);
-
-  useEffect(() => {
-    if (!centerCoords) return;
-
-    let active = true;
-
-    const fetchPlacesWithCaching = async () => {
-      setLoadingPlaces(true);
-      setPlacesApiError(null);
-
-      // 1. Try Firestore Cache First
-      try {
-        const safeMeetupsSnapshot = await getDocs(collection(db, 'safeMeetups'));
-        const cachedSpots: MeetupSpot[] = [];
-        
-        if (safeMeetupsSnapshot && safeMeetupsSnapshot.docs) {
-          for (const docSnap of safeMeetupsSnapshot.docs) {
-            const data = docSnap.data();
-            if (data && data.placeId && data.latitude && data.longitude) {
-              const distance = getDistance(centerCoords.lat, centerCoords.lng, data.latitude, data.longitude);
-              if (distance <= feedDistance) {
-                cachedSpots.push({
-                  id: data.placeId,
-                  name: data.name || 'Safe Meetup Spot',
-                  desc: `${data.type || 'Public Spot'} near you. Active, highly visible public space.`,
-                  address: data.address || 'Nearby Area',
-                  distanceMeters: Math.round(distance),
-                  // Pass through what the cache actually holds. No `|| 4.5`, no
-                  // `|| 15`, no `'Open Now'` — an absent value stays absent and the
-                  // card renders it as unknown.
-                  rating: typeof data.rating === 'number' ? data.rating : null,
-                  userRatingCount:
-                    typeof data.userRatingCount === 'number' ? data.userRatingCount : null,
-                  type: data.type || 'Public Spot',
-                  img: data.photo || null,
-                  openNow: data.openNow ?? null,
-                  lat: data.latitude,
-                  lng: data.longitude
-                });
-              }
-            }
-          }
-        }
-
-        if (active && cachedSpots.length >= 3) {
-          cachedSpots.sort((a, b) => a.distanceMeters - b.distanceMeters);
-          console.log(`Found ${cachedSpots.length} safe meetup spots cached in Firestore! Skipping Google Places API call.`);
-          setLiveMeetupSpots(cachedSpots);
-          setLoadingPlaces(false);
-          setPlacesUnavailableReason(null);
-          return;
-        }
-      } catch (e) {
-        console.warn("Failed to load cached safe meetups from Firestore, falling back to Google Places API:", e);
-      }
-
-      // 2. If the places library has not loaded, we cannot ask for real venues.
-      if (!placesLib) {
-        if (active) {
-          // The map library never loaded, so we cannot ask for real places.
-          setLiveMeetupSpots(noPlacesAvailable());
-          setPlacesUnavailableReason(
-            'The map library did not load. Check your connection, then try again.',
-          );
-          setLoadingPlaces(false);
-        }
-        return;
-      }
-
-      // 3. Query Google Places API
-      try {
-        const centerLatLng = new google.maps.LatLng(centerCoords.lat, centerCoords.lng);
-        const searchTypes = [
-          'restaurant',
-          'cafe',
-          'shopping_mall',
-          'park',
-          'university',
-          'library',
-          'community_center'
-        ];
-
-        const promises = searchTypes.map((type) => {
-          return placesLib.Place.searchNearby({
-            locationRestriction: {
-              center: centerLatLng,
-              radius: 5000
-            },
-            includedTypes: [type],
-            fields: [
-              'id',
-              'displayName',
-              'location',
-              'formattedAddress',
-              'rating',
-              'userRatingCount',
-              'photos',
-              'types',
-              // Asked for so that "Open Now" can be a fact the API reported rather
-              // than a string this file writes unconditionally.
-              'currentOpeningHours.openNow',
-            ],
-            maxResultCount: 15
-          }).then(({ places }) => places || [])
-            .catch((err) => {
-              console.error(`Places search failed for type ${type}:`, err);
-              const errMsg = err?.message || String(err);
-              if (
-                errMsg.includes('PERMISSION_DENIED') || 
-                errMsg.includes('disabled') || 
-                errMsg.includes('blocked') || 
-                errMsg.includes('not been used in project') || 
-                errMsg.includes('SearchNearby are blocked')
-              ) {
-                setPlacesApiError(errMsg);
-              } else if (
-                errMsg.includes('Quota exceeded') ||
-                errMsg.includes('RESOURCE_EXHAUSTED') ||
-                errMsg.includes('quota') ||
-                errMsg.includes('limit')
-              ) {
-                setPlacesApiError("QUOTA_EXHAUSTED");
-              }
-              return [];
-            });
-        });
-
-        const resultsArray = await Promise.all(promises);
-        if (!active) return;
-
-        const spots: MeetupSpot[] = [];
-        const seenIds = new Set<string>();
-
-        const acceptedTypes = new Set([
-          'restaurant',
-          'cafe',
-          'shopping_mall',
-          'park',
-          'university',
-          'library',
-          'community_center',
-          'school',
-          'book_store',
-          'supermarket',
-          'shopping'
-        ]);
-
-        for (const list of resultsArray) {
-          if (!list) continue;
-          for (const place of list) {
-            if (place && place.id && !seenIds.has(place.id)) {
-              const placeTypes = place.types || [];
-              const isSuitablePublic = placeTypes.some(t => acceptedTypes.has(t));
-              if (!isSuitablePublic) continue;
-
-              seenIds.add(place.id);
-
-              const loc = place.location;
-              const placeLat = loc ? loc.lat() : centerCoords.lat;
-              const placeLng = loc ? loc.lng() : centerCoords.lng;
-              const distance = getDistance(centerCoords.lat, centerCoords.lng, placeLat, placeLng);
-
-              let readableType = 'Public Spot';
-              
-              if (placeTypes.includes('restaurant')) {
-                readableType = 'Restaurant';
-              } else if (placeTypes.includes('cafe')) {
-                readableType = 'Café';
-              } else if (placeTypes.includes('shopping_mall')) {
-                readableType = 'Shopping Mall';
-              } else if (placeTypes.includes('park')) {
-                readableType = 'Public Park';
-              } else if (placeTypes.includes('university') || placeTypes.includes('school')) {
-                readableType = 'University';
-              } else if (placeTypes.includes('library')) {
-                readableType = 'Library';
-              } else if (placeTypes.includes('community_center')) {
-                readableType = 'Community Center';
-              }
-
-              let imgUrl = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&auto=format&fit=crop';
-              if (place.photos && place.photos.length > 0) {
-                try {
-                  imgUrl = place.photos[0].getURI({ maxWidth: 400 });
-                } catch (e) {
-                  console.warn('Error getting place photo URL:', e);
-                }
-              }
-              // If Google had no photo for this venue, `imgUrl` stays null and the
-              // card shows a neutral placeholder.
-              //
-              // It used to fall back to a category-appropriate Unsplash photo. That
-              // put a picture of a *different* café on this café's card, captioned
-              // with this café's name and distance — a reader has no way to tell
-              // they are looking at stock imagery, and a photo is exactly what
-              // someone uses to decide a place looks safe to walk into.
-
-              // Cache the spot in Firestore safeMeetups
-              const parts = (place.formattedAddress || '').split(',').map(s => s.trim());
-              const country = parts.length > 0 ? parts[parts.length - 1] : "Nigeria";
-              const state = parts.length > 1 ? parts[parts.length - 2] : "Lagos";
-              const city = parts.length > 2 ? parts[parts.length - 3] : "Lagos";
-
-              try {
-                setDoc(doc(db, 'safeMeetups', place.id), {
-                  placeId: place.id,
-                  name: place.displayName || 'Safe Meetup Spot',
-                  latitude: placeLat,
-                  longitude: placeLng,
-                  type: readableType,
-                  address: place.formattedAddress || 'Nearby Area',
-                  // Store what the API returned. Caching an invented 4.5 here is
-                  // how a fabricated number becomes permanent: the cache is read
-                  // back as "real" on every later visit.
-                  rating: place.rating ?? null,
-                  photo: imgUrl,
-                  city,
-                  state,
-                  country
-                });
-              } catch (err) {
-                console.warn("Failed to write safe meetup cache doc:", err);
-              }
-
-              spots.push({
-                id: place.id,
-                name: place.displayName || 'Safe Meetup Spot',
-                desc: `${readableType} near you. Active, highly visible public space.`,
-                address: place.formattedAddress || 'Nearby Area',
-                distanceMeters: Math.round(distance),
-                // `?? null`, never `|| 4.5`. A venue with no rating has no rating.
-                rating: place.rating ?? null,
-                userRatingCount: place.userRatingCount ?? null,
-                type: readableType,
-                img: imgUrl,
-                // Resolved to a real boolean or null — see the render, which says
-                // "Hours unknown" instead of assuming the place is open.
-                openNow: openNowFor(place),
-                lat: placeLat,
-                lng: placeLng,
-              });
-            }
-          }
-        }
-
-        spots.sort((a, b) => a.distanceMeters - b.distanceMeters);
-        const validSpots = spots.filter(spot => spot.distanceMeters <= feedDistance);
-
-        if (spots.length === 0) {
-          // Google answered, and genuinely knows of no public place here. That is
-          // a real answer and we report it as one.
-          setLiveMeetupSpots(noPlacesAvailable());
-          setPlacesUnavailableReason(
-            'No public places found near you yet. Try widening your distance in Settings.',
-          );
-        } else if (validSpots.length === 0) {
-          console.warn("Google returned places, but they are all too distant from current GPS coords!");
-          setLiveMeetupSpots([]);
-          if (placesRetryCount.current < 2) {
-            placesRetryCount.current += 1;
-            fetchLiveGpsCoords();
-          }
-        } else {
-          placesRetryCount.current = 0;
-          setLiveMeetupSpots(validSpots);
-          setPlacesUnavailableReason(null);
-        }
-      } catch (err) {
-        console.error("Error fetching places:", err);
-        setLiveMeetupSpots(noPlacesAvailable());
-        setPlacesUnavailableReason(
-          'Could not reach the places service. Try again in a moment.',
-        );
-      } finally {
-        if (active) {
-          setLoadingPlaces(false);
-        }
-      }
-    };
-
-    fetchPlacesWithCaching();
-
-    return () => {
-      active = false;
-    };
-  }, [placesLib, centerCoords?.lat, centerCoords?.lng]);
-
-  const getMeetupsToDisplay = (): MeetupSpot[] => {
-    // Only return live meetup spots geographically close to user's live location (within configured search radius).
-    // Never return default, demo, or placeholder locations from other cities.
-    if (!liveGpsCoords) return [];
-    return (liveMeetupSpots || []).filter(spot => spot.distanceMeters <= feedDistance);
-  };
-
-  const getRankedSpots = (): MeetupSpot[] => {
-    const spots = getMeetupsToDisplay();
-    return [...spots].sort((a, b) => {
-      // 1. Public Accessibility Score (High suitability for meetups)
-      const getAccessibility = (type: string) => {
-        const t = type.toLowerCase();
-        if (t.includes('park') || t.includes('cafe') || t.includes('library') || t.includes('community')) return 10;
-        if (t.includes('restaurant') || t.includes('shopping')) return 8;
-        if (t.includes('university') || t.includes('school')) return 5;
-        return 6;
-      };
-      
-      const accessA = getAccessibility(a.type);
-      const accessB = getAccessibility(b.type);
-
-      // 2. User Ratings Score (rating)
-      // Unknown ratings score zero, not a flattering default.
-      //
-      // This used to be `a.rating || 4.0`, so a venue Google knows nothing about
-      // was ranked as though it had a solid 4.0 — invented data was deciding the
-      // order of the list. Scoring unknown as 0 means a venue with a real, good
-      // rating outranks one we simply have no information about. That is the
-      // correct incentive: it rewards venues we can actually vouch for.
-      const ratingA = a.rating ?? 0;
-      const ratingB = b.rating ?? 0;
-
-      // 3. Popularity Score (userRatingCount)
-      const popA = Math.min(50, Math.log10((a.userRatingCount || 0) + 1) * 15);
-      const popB = Math.min(50, Math.log10((b.userRatingCount || 0) + 1) * 15);
-
-      // 4. Distance Penalty (closer is better, penalize by 1 point per 50 meters)
-      const distPenA = a.distanceMeters / 50;
-      const distPenB = b.distanceMeters / 50;
-
-      // Combine into final score
-      const scoreA = (accessA * 5) + (ratingA * 10) + popA - distPenA;
-      const scoreB = (accessB * 5) + (ratingB * 10) + popB - distPenB;
-
-      return scoreB - scoreA;
-    });
-  };
-
-  // --- STATE FOR DYNAMIC LOCAL COMMUNITIES ---
-  const [showCreateCommunityModal, setShowCreateCommunityModal] = useState(false);
-  const [newCommName, setNewCommName] = useState('');
-  const [newCommCategory, setNewCommCategory] = useState<'campus' | 'neighborhood' | 'estate' | 'professional' | 'general'>('general');
-  const [newCommDescription, setNewCommDescription] = useState('');
-  const [newCommImage, setNewCommImage] = useState('');
-
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    triggerBeep(520, 0.08);
-    setTimeout(() => setToastMessage(null), 3000);
-  };
-
-  // --- RECONSTRUCTING NEIGHBORHOOD COMMUNITIES ---
-  const defaultCommunities: Community[] = [];
-
-  const [communities, setCommunities] = useState<Community[]>(() => {
-    const saved = localStorage.getItem('explore_p2p_communities');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        // Safe to ignore, fallback
-      }
-    }
-    return defaultCommunities;
+  const { getRankedSpots, isFetchingGps, loadingPlaces, placesUnavailableReason } = useLiveMeetupPlaces({
+    activeCategory, exploreSubTab, feedDistance, setExploreSubTab, userCoords,
   });
-
-  // --- GENERATING CROSSED PATHS SIMULATION ---
-  const currentPresetName = selectedPreset?.name || 'Local';
-  const crossedPathsData: CrossedPath[] = privacyBlockCrossed
-    ? []
-    : (neighbors || [])
-        .filter(n => n.id !== 'user' && n.id !== 'nb-myai')
-        .slice(0, 4)
-        .map((n, idx) => {
-          const locations = ["Central Plaza Mall", "Main Tech Café", "Bistro & Grill", "Recreation Park", "City Public Library"];
-          const times = ["2 hours ago", "5 hours ago", "Yesterday", "3 days ago"];
-          return {
-            id: `cp-${n.id}-${idx}`,
-            neighborId: n.id,
-            neighborName: n.name,
-            neighborEmoji: n.avatarEmoji || '👤',
-            neighborColor: n.avatarColor || 'bg-brand-blue',
-            locationName: locations[idx % locations.length],
-            timestamp: times[idx % times.length]
-          };
-        });
-
-  // --- FRIEND RADAR STATE & FILTERING ---
-  const [radarFilterInterest, setRadarFilterInterest] = useState<string>('all');
-  const [radarFilterAvailability, setRadarFilterAvailability] = useState<string>('all');
-  const [radarFilterGender, setRadarFilterGender] = useState<string>('all');
-  const [radarFilterAgeRange, setRadarFilterAgeRange] = useState<string>('all');
-
-  // Extract all unique interests from neighbors
-  const allInterests = Array.from(new Set([
-    '📚 Study Partner',
-    '🏃 Stroll Buddy',
-    '💼 Business Networking',
-    '🏋️ Gym Partner',
-    '🎮 Gaming Buddy',
-    '🙏 Christian Faith Discussion',
-    '🙏 Muslim Faith Discussion',
-    '🎨 Creative Collaboration',
-    '🍲 Food Hangout',
-    '🌍 New In Town',
-    ...neighbors.flatMap(n => n.interests || [])
-  ]));
-
-  // Filter neighbors dynamically based on criteria
-  const discoverableNeighbors = neighbors.filter(neighbor => {
-    // Exclude myself
-    if (neighbor.id === 'user' || neighbor.id === currentUser?.uid) return false;
-    // Exclude blocked list
-    if (blockedUsers.includes(neighbor.id)) return false;
-    // Exclude My AI if looking for physical people
-    if (neighbor.id === 'nb-myai') return false;
-    
-    // Check Radar Settings / Privacy modes in neighbors (Simulation)
-    if (isEmergencyHide) return false;
-    
-    // Distance check
-    if (neighbor.distanceMeters !== undefined && neighbor.distanceMeters > feedDistance) return false;
-
-    // Filters
-    if (radarFilterInterest !== 'all' && !neighbor.interests?.includes(radarFilterInterest)) return false;
-    
-    // Filter by Gender
-    if (radarFilterGender !== 'all') {
-      const g = neighbor.gender || 'Male';
-      if (g.toLowerCase() !== radarFilterGender.toLowerCase()) return false;
-    }
-
-    // Filter by Age Range
-    if (radarFilterAgeRange !== 'all') {
-      const a = neighbor.ageRange || '25-34';
-      if (a !== radarFilterAgeRange) return false;
-    }
-
-    // Filter by Day/Time Availability
-    if (radarFilterAvailability !== 'all') {
-      const avail = neighbor.dayTimeAvailability || 'Available Right Now';
-      if (radarFilterAvailability === 'now' && avail !== 'Available Right Now') return false;
-      if (radarFilterAvailability === 'today' && avail !== 'Today') return false;
-      if (radarFilterAvailability === 'tomorrow' && avail !== 'Tomorrow') return false;
-      if (radarFilterAvailability === 'weekend' && avail !== 'This Weekend') return false;
-    }
-    
-    // Location state coords safety
-    return true;
-  });
-
-  // Prioritize nearby users with the most mutual interests, followed by general users
-  const sortedDiscoverableNeighbors = [...discoverableNeighbors].sort((a, b) => {
-    const myInterests = ['☕ Chat', '🎨 Creative Collaboration', '🍲 Food Hangout', '🌍 New In Town'];
-    const aMutualCount = (a.interests || []).filter(interest => myInterests.includes(interest)).length;
-    const bMutualCount = (b.interests || []).filter(interest => myInterests.includes(interest)).length;
-    
-    if (bMutualCount !== aMutualCount) {
-      return bMutualCount - aMutualCount;
-    }
-    return (a.distanceMeters ?? Number.MAX_SAFE_INTEGER) - (b.distanceMeters ?? Number.MAX_SAFE_INTEGER);
-  });
-
-  // --- FETCH / LOAD POSTS ---
-  useEffect(() => {
-    let unsubscribeFirestore: (() => void) | null = null;
-    try {
-      const postsQuery = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
-      unsubscribeFirestore = onSnapshot(postsQuery, (snapshot) => {
-        const firestorePosts: Post[] = [];
-        snapshot.forEach((doc) => {
-          firestorePosts.push({ id: doc.id, ...doc.data() } as Post);
-        });
-        setPosts(firestorePosts);
-      }, (err) => {
-        console.warn("Firestore onSnapshot error on posts collection:", err);
-        setPosts([]);
-      });
-    } catch (e) {
-      console.warn("Firebase post collection listener setup failed.", e);
-      setPosts([]);
-    }
-
-    return () => {
-      if (unsubscribeFirestore) unsubscribeFirestore();
-    };
-  }, []);
-
-  const loadLocalFallbackPosts = () => {
-    setPosts([]);
-  };
-
-  const getSeedPosts = (): Post[] => {
-    return [];
-  };
-
-  // --- ACTIONS ON FEED ---
-  const handleCreatePost = async () => {
-    if (!newPostContent.trim()) {
-      showToast('Please enter some text.');
-      return;
-    }
-
-    const currentUid = currentUser?.uid || auth.currentUser?.uid || 'user';
-    let finalMediaUrl = newPostMedia;
-    if (newPostMedia && newPostMedia.startsWith('data:')) {
-      try {
-        const fileExtension = newPostMedia.includes('image/png') ? 'png' : newPostMedia.includes('image/gif') ? 'gif' : 'jpeg';
-        const storagePath = `posts/${currentUid}/${Date.now()}.${fileExtension}`;
-        finalMediaUrl = await uploadToStorage(newPostMedia, storagePath);
-      } catch (uploadErr) {
-        console.warn("Storage upload failed for post image, using original:", uploadErr);
-      }
-    }
-
-    const newPost: Omit<Post, 'id'> = {
-      authorId: currentUid,
-      authorName: currentUser?.name || 'My Profile',
-      authorEmoji: currentUser?.avatarEmoji || '🌟',
-      authorColor: currentUser?.avatarColor || 'bg-brand-blue',
-      type: newPostType,
-      content: newPostContent,
-      mediaUrl: finalMediaUrl || undefined,
-      likes: [],
-      saves: [],
-      comments: [],
-      distanceMeters: 10, // Always close
-      streetName: selectedPreset?.streets[0] || 'Epicenter St',
-      timestamp: 'Just now'
-    };
-
-    try {
-      await addDoc(collection(db, 'posts'), {
-        ...newPost,
-        createdAt: new Date().toISOString()
-      });
-      showToast('Post published.');
-    } catch (e) {
-      console.error("Could not publish post to Firestore:", e);
-      showToast('Failed to publish post.');
-    }
-
-    setNewPostContent('');
-    setNewPostMedia('');
-    setShowNewPostModal(false);
-  };
-
-  const handleDeletePost = async (postId: string) => {
-    try {
-      await deleteDoc(doc(db, 'posts', postId));
-      showToast('Post deleted.');
-    } catch (e) {
-      console.error("Failed to delete post from Firestore:", e);
-      showToast('Failed to delete post.');
-    }
-  };
-
-  const handleCreateCommunity = () => {
-    if (!newCommName.trim() || !newCommDescription.trim()) {
-      showToast('Please enter a community name and description.');
-      return;
-    }
-    const newCommId = 'comm-' + Date.now();
-    const newComm: Community = {
-      id: newCommId,
-      name: newCommName,
-      category: newCommCategory,
-      description: newCommDescription,
-      memberCount: 1, // Created by current user
-      locationName: selectedPreset?.city || 'Lagos',
-      image: newCommImage || 'https://images.unsplash.com/photo-1541832676-9b763b0239ab?w=400&auto=format&fit=crop',
-      moderator: currentUser?.name || 'Administrator',
-      isCustom: true
-    };
-
-    const updated = [newComm, ...communities];
-    setCommunities(updated);
-    localStorage.setItem('explore_p2p_communities', JSON.stringify(updated));
-    setJoinedCommunityIds([...joinedCommunityIds, newCommId]);
-
-    // Clear form fields
-    setNewCommName('');
-    setNewCommDescription('');
-    setNewCommImage('');
-    setShowCreateCommunityModal(false);
-    showToast(`Created ${newCommName}.`);
-  };
-
-  const handleDeleteCommunity = (commId: string) => {
-    const updated = communities.filter(c => c.id !== commId);
-    setCommunities(updated);
-    localStorage.setItem('explore_p2p_communities', JSON.stringify(updated));
-    showToast('Community deleted.');
-    if (selectedCommunityId === commId) {
-      setSelectedCommunityId(null);
-    }
-  };
-
-  const handleLikePost = async (postId: string) => {
-    const userUid = auth.currentUser?.uid || 'user';
-    const postIndex = posts.findIndex(p => p.id === postId);
-    if (postIndex === -1) return;
-
-    const post = posts[postIndex];
-    let newLikes = [...post.likes];
-    if (newLikes.includes(userUid)) {
-      newLikes = newLikes.filter(id => id !== userUid);
-      triggerBeep(320, 0.05);
-    } else {
-      newLikes.push(userUid);
-      triggerBeep(450, 0.05);
-    }
-
-    const updatedPosts = [...posts];
-    updatedPosts[postIndex] = { ...post, likes: newLikes };
-    setPosts(updatedPosts);
-
-    const isLiking = !post.likes.includes(userUid);
-
-    // Async try update Firestore
-    try {
-      const pDoc = doc(db, 'posts', postId);
-      await updateDoc(pDoc, { likes: newLikes });
-
-      if (isLiking && post.authorId && post.authorId !== userUid) {
-        let likerName = 'A neighbor';
-        if (auth.currentUser) {
-          try {
-            const userSnap = await getDoc(doc(db, 'users', auth.currentUser.uid));
-            if (userSnap.exists()) {
-              likerName = userSnap.data().name || 'A neighbor';
-            }
-          } catch (err) {
-            console.warn("Failed to get user name for like notification:", err);
-          }
-        }
-        await createNotification({
-          userId: post.authorId,
-          senderId: userUid,
-          senderName: likerName,
-          type: 'post_like',
-          title: 'Post Liked',
-          message: `${likerName} liked your post!`
-        });
-      }
-    } catch (err) {
-      console.log("Firestore update failed for likes.");
-    }
-  };
-
-  const handleSavePost = (postId: string) => {
-    const userUid = auth.currentUser?.uid || 'user';
-    const postIndex = posts.findIndex(p => p.id === postId);
-    if (postIndex === -1) return;
-
-    const post = posts[postIndex];
-    let newSaves = [...post.saves];
-    if (newSaves.includes(userUid)) {
-      newSaves = newSaves.filter(id => id !== userUid);
-      showToast('Removed from saved list! 📂');
-    } else {
-      newSaves.push(userUid);
-      showToast('Discovery post saved securely to shelf! 📁');
-    }
-
-    const updatedPosts = [...posts];
-    updatedPosts[postIndex] = { ...post, saves: newSaves };
-    setPosts(updatedPosts);
-
-    // Try Firestore
-    try {
-      const pDoc = doc(db, 'posts', postId);
-      updateDoc(pDoc, { saves: newSaves });
-    } catch (err) {}
-  };
-
-  const handleAddComment = async (postId: string) => {
-    if (!commentText.trim()) return;
-
-    const userUid = auth.currentUser?.uid || 'user';
-    const postIndex = posts.findIndex(p => p.id === postId);
-    if (postIndex === -1) return;
-
-    const post = posts[postIndex];
-    const newComment = {
-      id: 'comment-' + Date.now(),
-      authorName: currentUser?.name || 'Local User',
-      authorEmoji: currentUser?.avatarEmoji || '🌟',
-      text: commentText,
-      timestamp: 'Just now'
-    };
-
-    const newComments = [...post.comments, newComment];
-    const updatedPosts = [...posts];
-    updatedPosts[postIndex] = { ...post, comments: newComments };
-    
-    setPosts(updatedPosts);
-    setCommentText('');
-    setCommentingPostId(null);
-    showToast('Comment published! 💬');
-
-    try {
-      const pDoc = doc(db, 'posts', postId);
-      await updateDoc(pDoc, { comments: newComments });
-    } catch (err) {}
-  };
-
-  // --- GENERATING ICEBREAKERS ONLINE/FALLBACK ---
-  const handleOpenIcebreaker = async (neighbor: Neighbor) => {
-    setGeneratingIcebreakerForNeighbor(neighbor);
-    setLoadingIcebreakers(true);
-    setIcebreakers([]);
-    triggerBeep(450, 0.1);
-
-    try {
-      // Goes through the API layer now (Firebase token attached, rate
-      // limited server-side) instead of a separate Express process.
-      const data = await aiApi.icebreakers({
-        userProfile: {
-          name: currentUser?.name || 'Physical Neighbor',
-          interests: currentUser?.interests || ['football', 'agriculture', 'music', 'tech'],
-          streetName: selectedPreset?.streets[0] || '',
-        },
-        neighborProfile: {
-          name: neighbor.name,
-          interests: neighbor.interests || [],
-          streetName: neighbor.streetName || '',
-        },
-      });
-      setIcebreakers(data.starters || []);
-    } catch (e) {
-      // Local high quality rule matching fallback
-      setTimeout(() => {
-        const fallback = [
-          `How far ${neighbor.name}! 🇳🇬 I noticed you live around here and are interested in ${neighbor.interests[0] || 'local things'}. Let's chat!`,
-          `No wahala neighbor! Saw your profile and noticed we both share a lot in common. What's the latest at ${selectedPreset?.name}?`,
-          `Nice meeting you on the radar, ${neighbor.name}! Saw you enjoy agriculture. Let's talk crops & farming! 🌾`
-        ];
-        setIcebreakers(fallback);
-      }, 800);
-    } finally {
-      setLoadingIcebreakers(false);
-    }
-  };
-
-  const handleSendIcebreakerMessage = (text: string) => {
-    if (!generatingIcebreakerForNeighbor) return;
-    onSendDirectMessage(generatingIcebreakerForNeighbor.id, text);
-    triggerBeep(520, 0.08);
-    setGeneratingIcebreakerForNeighbor(null);
-    onOpenNeighborChat(generatingIcebreakerForNeighbor.id);
-  };
-
-  // --- TOGGLING VISIBILITY & SAFETY ---
-  const handleToggleEmergencyHide = () => {
-    const nextState = !isEmergencyHide;
-    setIsEmergencyHide(nextState);
-    if (nextState) {
-      setIsGhostMode(true);
-      showToast('⚠️ Emergency Hide Mode enabled! You are fully off the grid!');
-    } else {
-      showToast('Emergency Hide unlocked. Proximity radar connected! 📡');
-    }
-  };
-
-  const handleAddCommunityDiscussion = () => {
-    if (!selectedCommunityId || !newCommunityDiscussionText.trim()) return;
-    const discussions = communityDiscussions[selectedCommunityId] || [];
-    const newDisc = {
-      id: 'cd-' + Date.now(),
-      authorName: currentUser?.name || 'Anonymous Neighbor',
-      text: newCommunityDiscussionText,
-      time: 'Just now'
-    };
-    setCommunityDiscussions({
-      ...communityDiscussions,
-      [selectedCommunityId]: [...discussions, newDisc]
-    });
-    setNewCommunityDiscussionText('');
-    triggerBeep(450, 0.05);
-    showToast('Discussion thread started!');
-  };
 
   // --- DETAILED DISCOVERY FILTERING ENGINE ---
-  const activeCategoryLower = activeCategory.toLowerCase();
-
-  // 1. Filter Neighbors
-  const filteredNeighbors = sortedDiscoverableNeighbors.filter(nb => {
-    const matchesQuery = !searchQuery || 
-      nb.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-      nb.username.toLowerCase().includes(searchQuery.toLowerCase()) || 
-      nb.interests.some(i => i.toLowerCase().includes(searchQuery.toLowerCase())) || 
-      (nb.bio && nb.bio.toLowerCase().includes(searchQuery.toLowerCase()));
-
-    const matchesCategory = activeCategory === 'All' || activeCategory === 'People' || activeCategory === 'Proximity filter search' ||
-      nb.interests.some(i => i.toLowerCase() === activeCategoryLower);
-
-    return matchesQuery && matchesCategory;
+  const { activeFilterCount, filterSummary, filteredCommunities, filteredEvents, filteredNeighbors, filteredPlaces, hasSomeContent } = useExploreFilters({
+    activeCategory, currentUser, searchQuery, sortedDiscoverableNeighbors, posts, communities, getRankedSpots, feedDistance, radarFilterAgeRange, radarFilterAvailability, radarFilterGender, radarFilterInterest,
   });
-
-  // 2. Filter Events (Posts of type 'event')
-  const filteredEvents = posts.filter(post => {
-    if (post.type !== 'event') return false;
-
-    const matchesQuery = !searchQuery || 
-      post.content.toLowerCase().includes(searchQuery.toLowerCase()) || 
-      post.authorName.toLowerCase().includes(searchQuery.toLowerCase());
-
-    const matchesCategory = activeCategory === 'All' || activeCategory === 'Meetups' || activeCategory === 'MeetUps' ||
-      post.content.toLowerCase().includes(activeCategoryLower) ||
-      activeCategoryLower === 'meetup' ||
-      (post.saves && post.saves.includes(auth.currentUser?.uid || 'user') && activeCategory === 'Saved');
-
-    return matchesQuery && matchesCategory;
-  });
-
-  // 3. Filter Safe Meetup Spots (Google Places API / fallbacks)
-  const filteredPlaces = getRankedSpots().filter(spot => {
-    const matchesQuery = !searchQuery || 
-      spot.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-      spot.desc.toLowerCase().includes(searchQuery.toLowerCase());
-
-    const matchesCategory = activeCategory === 'All' || activeCategory === 'Meetups' || activeCategory === 'MeetUps' ||
-      spot.type.toLowerCase().includes(activeCategoryLower) || 
-      spot.desc.toLowerCase().includes(activeCategoryLower);
-
-    return matchesQuery && matchesCategory;
-  });
-
-  // 4. Filter Communities
-  const filteredCommunities = communities.filter(comm => {
-    const matchesQuery = !searchQuery || 
-      comm.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-      comm.description.toLowerCase().includes(searchQuery.toLowerCase());
-
-    const matchesCategory = activeCategory === 'All' || activeCategory === 'Meetups' || activeCategory === 'MeetUps' ||
-      comm.name.toLowerCase().includes(activeCategoryLower) || 
-      comm.description.toLowerCase().includes(activeCategoryLower);
-
-    return matchesQuery && matchesCategory;
-  });
-
-  const hasSomeContent = activeCategory === 'Safety & Privacy' || activeCategory === 'Crossed Paths' || activeCategory === 'MeetUps' || activeCategory === 'Meetups' || activeCategory === 'Proximity filter search' || 
-    filteredNeighbors.length > 0 || filteredEvents.length > 0 || filteredPlaces.length > 0 || filteredCommunities.length > 0;
-
   return (
     <div className={`h-full flex flex-col font-sans transition-all pb-16 overflow-hidden ${
-      appTheme === 'dark' ? 'bg-neutral-950 text-white' : 'bg-slate-50 text-neutral-900'
+      appTheme === 'dark' ? 'bg-neutral-950 text-white' : 'bg-neutral-50 text-neutral-900'
     }`}>
       
       {/* Toast Alert Banner */}
@@ -1220,9 +153,9 @@ const ExploreTab = React.memo(function ExploreTab({
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="absolute top-16 left-4 right-4 z-50 bg-[#9654EE] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-2 text-xs font-bold border border-white/20"
+            className="absolute top-16 left-4 right-4 z-50 bg-[#0F8A5F] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-2 text-xs font-medium border border-white/20"
           >
-            <Sparkles className="w-4 h-4 text-amber-300 animate-pulse flex-shrink-0" />
+            <Sparkles className="w-4 h-4 text-[#0F8A5F]/70 animate-pulse flex-shrink-0" />
             <span className="flex-1">{toastMessage}</span>
           </motion.div>
         )}
@@ -1238,44 +171,51 @@ const ExploreTab = React.memo(function ExploreTab({
         <div className="pt-8 px-5 space-y-6">
           <div className="flex justify-between items-start">
             <div className="space-y-1.5">
-              <h1 className={`text-3xl font-black tracking-tight font-sans ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>
+              <h1 className={`text-3xl font-bold tracking-tight font-sans ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>
                 Discover Around You
               </h1>
-              <p className={`text-xs font-semibold ${appTheme === 'dark' ? 'text-neutral-400' : 'text-zinc-500'}`}>
+              <p className={`text-xs font-semibold ${appTheme === 'dark' ? 'text-neutral-400' : 'text-neutral-500'}`}>
                 Find people and experiences that match your interests.
               </p>
             </div>
             
-            {/* Status indicators */}
-            <div className="flex items-center space-x-1.5 bg-[#0F8A5F]/10 text-[#0F8A5F] px-2.5 py-1 rounded-full text-[10px] font-black border border-[#0F8A5F]/20 animate-pulse">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0F8A5F]"></span>
-              <span>GPS Connected</span>
-            </div>
+            {/* There was a hardcoded "GPS Connected" pill here — green, pulsing,
+                and unconditional. It said "Connected" even when the header was
+                correctly reporting "GPS Link: BLOCKED", so a user whose location
+                was denied was told the opposite in two places at once. It was
+                decoration imitating state, so it is gone. The header is the one
+                place that reports location, and it reports the truth. */}
           </div>
 
           {/* Large Premium Search Bar (height 58px, radius 20px) */}
-          <div className={`relative flex items-center h-[58px] rounded-[20px] px-4 border transition-all duration-300 shadow-sm focus-within:ring-4 focus-within:ring-[#0F8A5F]/15 focus-within:border-[#0F8A5F] ${
-            appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-zinc-150'
+          <div className={`relative flex items-center h-[58px] rounded-2xl px-4 border transition-all duration-300 shadow-sm focus-within:ring-4 focus-within:ring-[#0F8A5F]/15 focus-within:border-[#0F8A5F] ${
+            appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-neutral-150'
           }`}>
-            <span className="text-zinc-400 mr-3">
-              <Compass className="w-5.5 h-5.5 text-zinc-400" />
+            <span className="text-neutral-400 mr-3">
+              <Compass className="w-5.5 h-5.5 text-neutral-400" />
             </span>
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search people, hobbies, places..."
-              className={`w-full bg-transparent border-none outline-none text-xs font-semibold placeholder-zinc-400 font-sans ${
+              className={`w-full bg-transparent border-none outline-none text-xs font-semibold placeholder-neutral-400 font-sans ${
                 appTheme === 'dark' ? 'text-white' : 'text-neutral-900'
               }`}
             />
+            {/* A slider icon inside a search bar means "filter this search".
+                It used to jump to the Safety tab, which is already one of the
+                chips below it — so the same destination had two controls and
+                the obvious meaning of this one was being used for something else. */}
             <button
               onClick={() => {
-                setActiveCategory('Safety & Privacy');
+                setFiltersOpen(v => !v);
                 triggerBeep(450, 0.05);
               }}
-              className="p-1.5 hover:bg-zinc-100 dark:hover:bg-neutral-800 rounded-xl transition cursor-pointer flex items-center justify-center"
-              title="Safety & Privacy Settings"
+              className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl transition cursor-pointer flex items-center justify-center"
+              title="Filters"
+              aria-label="Filters"
+              aria-expanded={filtersOpen}
             >
               <SlidersHorizontal className="w-5 h-5 text-[#0F8A5F]" />
             </button>
@@ -1297,12 +237,12 @@ const ExploreTab = React.memo(function ExploreTab({
                     setActiveCategory(cat);
                     triggerBeep(400, 0.04);
                   }}
-                  className={`h-9 md:h-[42px] px-3.5 md:px-5 rounded-full text-[11px] md:text-xs font-extrabold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center justify-center select-none ${
+                  className={`h-9 md:h-[42px] px-3.5 md:px-5 rounded-full text-xs md:text-xs font-medium whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center justify-center select-none ${
                     isActive
-                      ? 'bg-[#0F8A5F] text-white shadow-md shadow-[#0F8A5F]/20 hover:bg-[#0c734f]'
+                      ? 'bg-[#0F8A5F] text-white shadow-md shadow-[#0F8A5F]/20 hover:bg-[#0C7A53]'
                       : appTheme === 'dark'
                         ? 'bg-neutral-900 text-neutral-400 hover:bg-neutral-800 hover:text-white'
-                        : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-800'
+                        : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200 hover:text-neutral-800'
                   }`}
                 >
                   <span className="md:hidden">{shortLabel}</span>
@@ -1312,6 +252,40 @@ const ExploreTab = React.memo(function ExploreTab({
             })}
           </div>
         </div>
+
+        {/* ── FILTER DRAWER HANDLE ──────────────────────────────────────
+            One row: how many filters are on, what they are, and a way in.
+            The full panel lives behind this, not in front of the content. */}
+        {activeCategory === 'Proximity filter search' && (
+          <div className="px-5 mt-1 mb-1">
+            <button
+              onClick={() => {
+                setFiltersOpen(v => !v);
+                triggerBeep(430, 0.05);
+              }}
+              aria-expanded={filtersOpen}
+              className={`w-full h-11 px-4 rounded-xl border flex items-center justify-between transition cursor-pointer ${
+                appTheme === 'dark'
+                  ? 'bg-neutral-900 border-neutral-800 text-white'
+                  : 'bg-white border-neutral-150 text-neutral-900 shadow-sm'
+              }`}
+            >
+              <span className="flex items-center space-x-2">
+                <SlidersHorizontal className="w-4 h-4 text-[#0F8A5F]" />
+                <span className="text-xs font-semibold">Filters</span>
+                {activeFilterCount > 0 && (
+                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#0F8A5F] text-white text-xs font-semibold flex items-center justify-center">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </span>
+              <span className="text-xs text-neutral-500 truncate max-w-[55%]">{filterSummary}</span>
+              <span className={`text-neutral-400 transition-transform duration-200 ${filtersOpen ? 'rotate-180' : ''}`}>
+                <Filter className="w-4 h-4" />
+              </span>
+            </button>
+          </div>
+        )}
 
         {/* ============================================== */}
         {/*   COMMUNITY DETAIL VIEW (WITH DISCUSSION ROOM) */}
@@ -1331,36 +305,36 @@ const ExploreTab = React.memo(function ExploreTab({
               <div className="flex items-center space-x-3">
                 <button
                   onClick={() => setSelectedCommunityId(null)}
-                  className="p-1.5 rounded-full bg-zinc-100 dark:bg-neutral-900 text-zinc-500 dark:text-neutral-400 hover:text-zinc-800 dark:hover:text-white transition cursor-pointer"
+                  className="p-1.5 rounded-full bg-neutral-100 dark:bg-neutral-900 text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-white transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
                 <div>
-                  <h2 className="text-sm font-black uppercase tracking-wider text-[#0F8A5F]">Community Discussion Board</h2>
-                  <span className="text-[10px] text-zinc-400 font-mono">Residing in {comm.locationName}</span>
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-[#0F8A5F]">Community Discussion Board</h2>
+                  <span className="text-xs text-neutral-400 ">Residing in {comm.locationName}</span>
                 </div>
               </div>
 
               {/* Cover Banner */}
-              <div className="h-40 rounded-[24px] overflow-hidden relative bg-neutral-900 shadow-sm border border-neutral-800">
+              <div className="h-40 rounded-3xl overflow-hidden relative bg-neutral-900 shadow-sm border border-neutral-800">
                 <img src={comm.image} alt={comm.name} className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent"></div>
                 <div className="absolute bottom-4 left-4 right-4">
-                  <h3 className="text-white text-base font-black truncate">{comm.name}</h3>
-                  <p className="text-zinc-300 text-[10px] mt-0.5 line-clamp-1">{comm.description}</p>
+                  <h3 className="text-white text-base font-bold truncate">{comm.name}</h3>
+                  <p className="text-neutral-300 text-xs mt-0.5 line-clamp-1">{comm.description}</p>
                 </div>
               </div>
 
               {/* Member stats */}
               <div className="flex justify-between items-center text-xs">
-                <span className="font-bold text-zinc-500">🟢 {comm.memberCount} Physical neighbors active</span>
+                <span className="font-bold text-neutral-500">🟢 {comm.memberCount} Physical neighbors active</span>
                 <button
                   onClick={() => {
                     setJoinedCommunityIds(joinedCommunityIds.filter(id => id !== comm.id));
                     setSelectedCommunityId(null);
                     showToast(`Left ${comm.name}`);
                   }}
-                  className="text-red-500 text-[10px] font-black uppercase hover:underline"
+                  className="text-red-500 text-xs font-medium uppercase hover:underline"
                 >
                   Leave Board
                 </button>
@@ -1368,25 +342,25 @@ const ExploreTab = React.memo(function ExploreTab({
 
               {/* Discussions Lists */}
               <div className="space-y-3">
-                <span className="text-[10px] font-mono text-zinc-400 uppercase font-black block">Discussions Logs</span>
+                <span className="text-xs text-neutral-400 uppercase font-medium block">Discussions Logs</span>
                 <div className="space-y-3">
                   {discussions.map((disc) => (
-                    <div key={disc.id} className={`p-4 rounded-[20px] border space-y-1.5 ${
-                      appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-zinc-150 shadow-sm'
+                    <div key={disc.id} className={`p-4 rounded-2xl border space-y-1.5 ${
+                      appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-neutral-150 shadow-sm'
                     }`}>
                       <div className="flex justify-between items-center">
-                        <span className="text-xs font-black text-zinc-800 dark:text-zinc-200">@{disc.authorName}</span>
-                        <span className="text-[9px] text-zinc-400 font-mono">{disc.time}</span>
+                        <span className="text-xs font-medium text-neutral-800 dark:text-neutral-200">@{disc.authorName}</span>
+                        <span className="text-xs text-neutral-400 ">{disc.time}</span>
                       </div>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed font-sans">{disc.text}</p>
+                      <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed font-sans">{disc.text}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Discussion Compose typing */}
-              <div className="space-y-1.5 pt-2 border-t border-zinc-200/50 dark:border-neutral-800/40">
-                <label className="text-[9px] uppercase font-mono text-zinc-500 font-bold block">Start new discussion thread</label>
+              <div className="space-y-1.5 pt-2 border-t border-neutral-200/50 dark:border-neutral-800/40">
+                <label className="text-xs uppercase text-neutral-500 font-medium block">Start new discussion thread</label>
                 <div className="flex space-x-1.5">
                   <input
                     type="text"
@@ -1394,12 +368,12 @@ const ExploreTab = React.memo(function ExploreTab({
                     onChange={(e) => setNewCommunityDiscussionText(e.target.value)}
                     placeholder="Write details or ask neighbors warm questions..."
                     className={`flex-1 text-xs border rounded-xl px-3 py-2 outline-none h-10 ${
-                      appTheme === 'dark' ? 'bg-neutral-950 border-neutral-800 text-white' : 'bg-white border-zinc-200 text-zinc-900'
+                      appTheme === 'dark' ? 'bg-neutral-950 border-neutral-800 text-white' : 'bg-white border-neutral-200 text-neutral-900'
                     }`}
                   />
                   <button
                     onClick={handleAddCommunityDiscussion}
-                    className="h-10 px-4 bg-[#0F8A5F] hover:bg-[#0c734f] text-white text-xs font-bold rounded-xl transition active:scale-95"
+                    className="h-10 px-4 bg-[#0F8A5F] hover:bg-[#0C7A53] text-white text-xs font-medium rounded-xl transition active:scale-95"
                   >
                     Post
                   </button>
@@ -1417,15 +391,15 @@ const ExploreTab = React.memo(function ExploreTab({
             {/* 1. SKELETON LOADING SHIMMER STATE (No spinners!) */}
             {(isFetchingGps || loadingPlaces) ? (
               <div className="space-y-6 animate-pulse">
-                <div className="h-6 bg-zinc-200 dark:bg-neutral-850 rounded w-1/4" />
+                <div className="h-6 bg-neutral-200 dark:bg-neutral-850 rounded w-1/4" />
                 <div className="flex space-x-4 overflow-x-auto pb-2">
                   {[1, 2].map(n => (
-                    <div key={n} className="w-64 h-48 bg-zinc-200 dark:bg-neutral-850 rounded-[24px] shrink-0" />
+                    <div key={n} className="w-64 h-48 bg-neutral-200 dark:bg-neutral-850 rounded-3xl shrink-0" />
                   ))}
                 </div>
                 <div className="space-y-4">
                   {[1, 2].map(n => (
-                    <div key={n} className="p-5 bg-zinc-200 dark:bg-neutral-850 rounded-[24px] h-32" />
+                    <div key={n} className="p-5 bg-neutral-200 dark:bg-neutral-850 rounded-3xl h-32" />
                   ))}
                 </div>
               </div>
@@ -1433,15 +407,15 @@ const ExploreTab = React.memo(function ExploreTab({
               
               /* 2. PREMIUM EMPTY STATE */
               <div className="py-12">
-                <div className="text-center py-16 px-5 flex flex-col items-center justify-center space-y-4 bg-white dark:bg-neutral-900 rounded-[24px] border border-zinc-100 dark:border-neutral-800 shadow-[0_8px_30px_rgb(0,0,0,0.01)] max-w-md mx-auto">
-                  <div className="w-16 h-16 bg-zinc-100 dark:bg-neutral-800 rounded-full flex items-center justify-center text-3xl">
+                <div className="text-center py-16 px-5 flex flex-col items-center justify-center space-y-4 bg-white dark:bg-neutral-900 rounded-3xl border border-neutral-100 dark:border-neutral-800 shadow-[0_8px_30px_rgb(0,0,0,0.01)] max-w-md mx-auto">
+                  <div className="w-16 h-16 bg-neutral-100 dark:bg-neutral-800 rounded-full flex items-center justify-center text-3xl">
                     🔍
                   </div>
                   <div className="space-y-1.5">
-                    <h3 className={`font-black text-lg font-sans ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>
+                    <h3 className={`font-bold text-lg font-sans ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>
                       Nothing New Yet
                     </h3>
-                    <p className="text-xs text-zinc-500 dark:text-neutral-400 max-w-xs mx-auto leading-relaxed">
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-xs mx-auto leading-relaxed">
                       Try adjusting your interests or expanding your search distance.
                     </p>
                   </div>
@@ -1457,7 +431,7 @@ const ExploreTab = React.memo(function ExploreTab({
                       triggerBeep(520, 0.08);
                       showToast('Filters reset successfully!');
                     }}
-                    className="px-5 py-2.5 bg-[#0F8A5F] hover:bg-[#0c734f] text-white text-xs font-bold rounded-xl transition cursor-pointer active:scale-95 shadow-sm"
+                    className="px-5 py-2.5 bg-[#0F8A5F] hover:bg-[#0C7A53] text-white text-xs font-medium rounded-xl transition cursor-pointer active:scale-95 shadow-sm"
                   >
                     Refresh Recommendations
                   </button>
@@ -1486,500 +460,23 @@ const ExploreTab = React.memo(function ExploreTab({
 
 
                 {/* ADVANCED PROXIMITY FILTER CONTROLS */}
-                {activeCategory === 'Proximity filter search' && (
-                  <div className={`p-5 rounded-[24px] border space-y-4 ${
-                    appTheme === 'dark' ? 'bg-neutral-900/60 border-neutral-800' : 'bg-white border-zinc-150 shadow-sm'
-                  }`}>
-                    <div className="flex items-center space-x-2 text-xs font-black uppercase tracking-wider text-[#0F8A5F]">
-                      <Filter className="w-4 h-4" />
-                      <span>Advanced Proximity Filters</span>
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-3.5">
-                      {/* Interest Select */}
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-mono text-zinc-450 font-bold block uppercase">By Interest / Goal</label>
-                        <select
-                          value={radarFilterInterest}
-                          onChange={(e) => {
-                            setRadarFilterInterest(e.target.value);
-                            triggerBeep(420, 0.05);
-                          }}
-                          className={`w-full text-xs h-9 px-2 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0F8A5F] border ${
-                            appTheme === 'dark' ? 'bg-neutral-950 border-neutral-800 text-white' : 'bg-white border-zinc-200 text-zinc-900'
-                          }`}
-                        >
-                          <option value="all">🔍 All Interests</option>
-                          {allInterests.map((interest, i) => (
-                            <option key={i} value={interest}>{interest}</option>
-                          ))}
-                        </select>
-                      </div>
-
-                      {/* Availability Select */}
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-mono text-zinc-450 font-bold block uppercase">Availability</label>
-                        <select
-                          value={radarFilterAvailability}
-                          onChange={(e) => {
-                            setRadarFilterAvailability(e.target.value);
-                            triggerBeep(420, 0.05);
-                          }}
-                          className={`w-full text-xs h-9 px-2 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0F8A5F] border ${
-                            appTheme === 'dark' ? 'bg-neutral-950 border-neutral-800 text-white' : 'bg-white border-zinc-200 text-zinc-900'
-                          }`}
-                        >
-                          <option value="all">📅 Any Time</option>
-                          <option value="now">⚡ Available Now</option>
-                          <option value="today">Today</option>
-                          <option value="tomorrow">Tomorrow</option>
-                          <option value="weekend">This Weekend</option>
-                        </select>
-                      </div>
-
-                      {/* Gender Select */}
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-mono text-zinc-450 font-bold block uppercase">Gender</label>
-                        <select
-                          value={radarFilterGender}
-                          onChange={(e) => {
-                            setRadarFilterGender(e.target.value);
-                            triggerBeep(420, 0.05);
-                          }}
-                          className={`w-full text-xs h-9 px-2 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0F8A5F] border ${
-                            appTheme === 'dark' ? 'bg-neutral-950 border-neutral-800 text-white' : 'bg-white border-zinc-200 text-zinc-900'
-                          }`}
-                        >
-                          <option value="all">👫 All Genders</option>
-                          <option value="male">Male</option>
-                          <option value="female">Female</option>
-                        </select>
-                      </div>
-
-                      {/* Age Range Select */}
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-mono text-zinc-450 font-bold block uppercase">Age Range</label>
-                        <select
-                          value={radarFilterAgeRange}
-                          onChange={(e) => {
-                            setRadarFilterAgeRange(e.target.value);
-                            triggerBeep(420, 0.05);
-                          }}
-                          className={`w-full text-xs h-9 px-2 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0F8A5F] border ${
-                            appTheme === 'dark' ? 'bg-neutral-950 border-neutral-800 text-white' : 'bg-white border-zinc-200 text-zinc-900'
-                          }`}
-                        >
-                          <option value="all">Any Age</option>
-                          <option value="18-24">18-24 years</option>
-                          <option value="25-34">25-34 years</option>
-                          <option value="35-44">35-44 years</option>
-                          <option value="45+">45+ years</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    {/* Distance Slider Filter */}
-                    <div className="space-y-2 pt-1">
-                      <div className="flex justify-between items-center">
-                        <span className="text-[10px] font-mono text-zinc-450 font-bold block uppercase">Maximum Distance</span>
-                        <span className="text-xs font-mono font-bold text-[#0F8A5F]">{feedDistance} meters ({Math.round(feedDistance / 1000 * 10) / 10} km)</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="100"
-                        max="5000"
-                        step="100"
-                        value={feedDistance}
-                        onChange={(e) => {
-                          setFeedDistance(parseInt(e.target.value));
-                        }}
-                        className="w-full h-1.5 bg-zinc-200 dark:bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-[#0F8A5F]"
-                      />
-                    </div>
-                  </div>
-                )}
+                <ExploreFilterPanel activeCategory={activeCategory} filtersOpen={filtersOpen} feedDistance={feedDistance} setFeedDistance={setFeedDistance} radarFilterInterest={radarFilterInterest} setRadarFilterInterest={setRadarFilterInterest} radarFilterAvailability={radarFilterAvailability} setRadarFilterAvailability={setRadarFilterAvailability} radarFilterGender={radarFilterGender} setRadarFilterGender={setRadarFilterGender} radarFilterAgeRange={radarFilterAgeRange} setRadarFilterAgeRange={setRadarFilterAgeRange} allInterests={allInterests}  appTheme={appTheme} triggerBeep={triggerBeep} />
 
                 {/* B. PEOPLE YOU MAY LIKE (Vertical cards - spacing 24px) */}
-                {(activeCategory === 'All' || activeCategory === 'Proximity filter search') && filteredNeighbors.length > 0 && (
-                  <section className="space-y-4">
-                    <h2 className={`text-sm font-black uppercase tracking-widest ${appTheme === 'dark' ? 'text-neutral-400' : 'text-zinc-400'}`}>
-                      👥 People You May Like
-                    </h2>
-                    
-                    <div className="space-y-6">
-                      {filteredNeighbors.map((nb) => {
-                        const alreadyRequested = friendRequests.includes(nb.id);
-                        const isFriend = (Array.isArray(friendIds) ? friendIds : []).includes(nb.id);
-                        const mutualsCount = nb.interests?.filter(i => currentUser?.interests?.includes(i)).length || 0;
-                        
-                        return (
-                          <motion.div
-                            key={nb.id}
-                            whileHover={{ y: -4 }}
-                            className={`p-5 rounded-[24px] border transition-all duration-300 shadow-[0_8px_30px_rgb(0,0,0,0.01)] ${
-                              appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-zinc-150'
-                            }`}
-                          >
-                            <div className="flex items-start space-x-4">
-                              {/* Profile Photo 72px */}
-                              <div className="relative w-[72px] h-[72px] shrink-0 cursor-pointer" onClick={() => onViewNeighborProfile?.(nb)}>
-                                {nb.customProfilePhoto ? (
-                                  <img src={nb.customProfilePhoto} alt={nb.name} className="w-full h-full rounded-full object-cover border-2 border-[#0F8A5F]" referrerPolicy="no-referrer" />
-                                ) : (
-                                  <div className={`w-full h-full rounded-full ${nb.avatarColor || 'bg-zinc-200'} flex items-center justify-center text-3xl shadow-sm`}>
-                                    {nb.avatarEmoji || '👤'}
-                                  </div>
-                                )}
-                                {nb.verificationLevel === 'Verified' && (
-                                  <span className="absolute -bottom-1 -right-1 bg-[#0F8A5F] text-white p-1 rounded-full border-2 border-white dark:border-neutral-900 shadow">
-                                    <Check className="w-3 h-3" strokeWidth={3} />
-                                  </span>
-                                )}
-                              </div>
-
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between gap-2">
-                                  <h3 className="font-extrabold text-sm truncate leading-tight cursor-pointer hover:text-[#0F8A5F] transition" onClick={() => onViewNeighborProfile?.(nb)}>
-                                    {nb.name}
-                                  </h3>
-                                  <span className="text-[9px] font-black text-[#0F8A5F] bg-[#0F8A5F]/10 px-2 py-0.5 rounded-md border border-[#0F8A5F]/15 shrink-0">
-                                    ⭐ {(nb.trustScore !== undefined ? nb.trustScore : 5.0).toFixed(1)}
-                                  </span>
-                                </div>
-                                <p className="text-[10px] text-zinc-400 mt-0.5 font-sans">@{nb.username}</p>
-                                
-                                <div className="flex items-center space-x-2 mt-2 text-[10px] font-semibold text-zinc-500 dark:text-zinc-400">
-                                  <span className="flex items-center text-[#0F8A5F]">
-                                    <MapPin className="w-3.5 h-3.5 mr-0.5 animate-pulse" />
-                                    {privacyFuzzyLocation 
-                                      ? `~${Math.round(nb.distanceMeters / 100) * 100}m away (Fuzzed)` 
-                                      : `${nb.distanceMeters}m away`
-                                    }
-                                  </span>
-                                  <span>•</span>
-                                  <span className="truncate">{nb.streetName || 'Nearby'}</span>
-                                </div>
-                              </div>
-                            </div>
-
-                            {nb.bio && (
-                              <p className={`text-xs mt-3.5 leading-relaxed font-sans ${appTheme === 'dark' ? 'text-zinc-300' : 'text-zinc-600'}`}>
-                                {nb.bio}
-                              </p>
-                            )}
-
-                            {/* Interests tags */}
-                            <div className="mt-4 space-y-2">
-                              {mutualsCount > 0 && (
-                                <p className="text-[10px] font-extrabold text-[#0F8A5F] flex items-center">
-                                  <Sparkles className="w-3 h-3 mr-1 animate-spin-slow" />
-                                  <span>{mutualsCount} Mutual Connections / Shared Interests</span>
-                                </p>
-                              )}
-                              <div className="flex flex-wrap gap-1.5">
-                                {nb.interests?.slice(0, 4).map((interest, i) => (
-                                  <span key={i} className={`text-[10px] px-2.5 py-1 rounded-lg font-bold border ${
-                                    appTheme === 'dark'
-                                      ? 'bg-neutral-950 border-neutral-800 text-neutral-400'
-                                      : 'bg-zinc-50 border-zinc-150 text-zinc-600'
-                                  }`}>
-                                    {interest}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-
-                            {/* Actions buttons */}
-                            <div className="flex items-center space-x-3.5 mt-4.5 pt-3.5 border-t border-zinc-100 dark:border-neutral-800/60">
-                              <button
-                                onClick={() => {
-                                  onOpenNeighborChat(nb.id);
-                                  triggerBeep(450, 0.05);
-                                }}
-                                className={`flex-1 h-11 rounded-xl text-xs font-black transition flex items-center justify-center space-x-2 active:scale-95 cursor-pointer border ${
-                                  appTheme === 'dark' 
-                                    ? 'bg-neutral-950 border-neutral-800 hover:bg-neutral-850 text-zinc-300' 
-                                    : 'bg-zinc-50 border-zinc-200 hover:bg-zinc-100 text-zinc-700'
-                                }`}
-                              >
-                                <MessageSquare className="w-4 h-4 text-zinc-400" />
-                                <span>Message</span>
-                              </button>
-
-                              {alreadyRequested ? (
-                                <button className="flex-1 h-11 bg-zinc-100/50 dark:bg-neutral-900/50 text-zinc-400 text-xs font-black rounded-xl border border-dashed border-zinc-200 dark:border-neutral-800 cursor-not-allowed flex items-center justify-center space-x-1.5">
-                                  <CheckCheck className="w-3.5 h-3.5 text-[#0F8A5F]" />
-                                  <span>Pending...</span>
-                                </button>
-                              ) : isFriend ? (
-                                <button className="flex-1 h-11 bg-[#0F8A5F]/10 text-[#0F8A5F] text-xs font-black rounded-xl flex items-center justify-center space-x-1 cursor-default border border-[#0F8A5F]/15">
-                                  <span>Connected 🤝</span>
-                                </button>
-                              ) : (
-                                <button
-                                  onClick={() => {
-                                    onAddFriend(nb.id);
-                                    triggerBeep(520, 0.08);
-                                    showToast(`Connect requested to ${nb.name}`);
-                                  }}
-                                  className="flex-1 h-11 bg-[#0F8A5F] hover:bg-[#0c734f] text-white text-xs font-black rounded-xl transition cursor-pointer flex items-center justify-center space-x-1.5 active:scale-95 shadow shadow-[#0F8A5F]/10"
-                                >
-                                  <Plus className="w-4 h-4" />
-                                  <span>Connect</span>
-                                </button>
-                              )}
-                            </div>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-                  </section>
-                )}
+                <PeopleYouMayLike activeCategory={activeCategory} privacyFuzzyLocation={privacyFuzzyLocation} showToast={showToast} filteredNeighbors={filteredNeighbors}  appTheme={appTheme} currentUser={currentUser} friendIds={friendIds} friendRequests={friendRequests} onAddFriend={onAddFriend} onOpenNeighborChat={onOpenNeighborChat} onViewNeighborProfile={onViewNeighborProfile} triggerBeep={triggerBeep} />
 
                 {/* C. LOCAL EVENTS SECTION */}
-                {(activeCategory === 'All' || activeCategory === 'MeetUps') && filteredEvents.length > 0 && (
-                  <section className="space-y-4">
-                    <h2 className={`text-sm font-black uppercase tracking-widest ${appTheme === 'dark' ? 'text-neutral-400' : 'text-zinc-400'}`}>
-                      📅 Local Activities & Events
-                    </h2>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      {filteredEvents.map((post) => {
-                        const hasSaved = post.saves?.includes(auth.currentUser?.uid || 'user') || false;
-                        return (
-                          <motion.div
-                            key={post.id}
-                            whileHover={{ y: -4 }}
-                            className={`rounded-[24px] overflow-hidden border transition-all duration-300 flex flex-col justify-between ${
-                              appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-zinc-150'
-                            }`}
-                          >
-                            <div className="h-44 relative bg-zinc-200">
-                              <img src={post.mediaUrl || 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600&auto=format&fit=crop'} alt="Banner" className="w-full h-full object-cover" />
-                              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent"></div>
-                              
-                              <button
-                                onClick={() => {
-                                  handleSavePost(post.id);
-                                  triggerBeep(420, 0.05);
-                                }}
-                                className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition backdrop-blur-md cursor-pointer border border-white/10"
-                              >
-                                <Bookmark className={`w-4 h-4 ${hasSaved ? 'fill-yellow-400 text-yellow-400' : ''}`} />
-                              </button>
-                              <span className="absolute bottom-3 left-3 text-[9px] bg-[#0F8A5F] text-white font-black px-2.5 py-1 rounded-md uppercase tracking-wider">
-                                📅 Activities
-                              </span>
-                            </div>
-
-                            <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                              <div className="space-y-2">
-                                <h3 className={`font-extrabold text-sm leading-snug line-clamp-2 ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>
-                                  {post.content}
-                                </h3>
-                                <div className="flex items-center space-x-3 text-[10px] font-bold text-zinc-400">
-                                  <span className="flex items-center text-[#0F8A5F]">
-                                    <MapPin className="w-3.5 h-3.5 mr-0.5 animate-pulse" />
-                                    {post.streetName}
-                                  </span>
-                                  <span>•</span>
-                                  <span>{post.timestamp || 'Today'}</span>
-                                </div>
-                              </div>
-
-                              <div className="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-neutral-800/60">
-                                <span className="text-[10px] font-extrabold text-zinc-500">🙋‍♂️ Dynamic local meetup</span>
-                                <button
-                                  onClick={() => {
-                                    navigator.clipboard.writeText(`Meetup invitation: ${post.content} at ${post.streetName}`);
-                                    showToast("Event details copied to clipboard!");
-                                    triggerBeep(520, 0.05);
-                                  }}
-                                  className="h-8 px-4 bg-[#0F8A5F] hover:bg-[#0c734f] text-white rounded-lg text-xs font-black transition active:scale-95"
-                                >
-                                  Meetup
-                                </button>
-                              </div>
-                            </div>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-                  </section>
-                )}
+                <LocalEventsSection activeCategory={activeCategory} showToast={showToast} handleSavePost={handleSavePost} filteredEvents={filteredEvents}  appTheme={appTheme} currentUser={currentUser} triggerBeep={triggerBeep} />
 
                 {/* D. POPULAR PLACES SECTION.
                     When there are no real places we say why, in the same slot the
                     list would have occupied. This replaces a fabricated fallback
                     that invented venues — including invented safety guarantees —
                     whenever Google Places failed or returned nothing. */}
-                {(activeCategory === 'All' || activeCategory === 'MeetUps') &&
-                  filteredPlaces.length === 0 &&
-                  placesUnavailableReason && (
-                    <section className="space-y-3">
-                      <h2 className={`text-sm font-black uppercase tracking-widest ${appTheme === 'dark' ? 'text-neutral-400' : 'text-zinc-400'}`}>
-                        📍 Popular Places &amp; Meetup Spots
-                      </h2>
-                      <div className={`rounded-[20px] border px-4 py-4 flex items-start gap-3 ${
-                        appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-zinc-200'
-                      }`}>
-                        <MapPin className="w-4.5 h-4.5 mt-[2px] shrink-0 text-[#0F8A5F]" />
-                        <div className="space-y-1">
-                          <p className="text-[13px] font-bold">No places to show right now</p>
-                          <p className={`text-[12px] leading-relaxed ${appTheme === 'dark' ? 'text-neutral-400' : 'text-zinc-500'}`}>
-                            {placesUnavailableReason}
-                          </p>
-                          <p className={`text-[11px] leading-relaxed pt-0.5 ${appTheme === 'dark' ? 'text-neutral-500' : 'text-zinc-400'}`}>
-                            We only list real, publicly accessible venues. Nothing is shown
-                            rather than suggesting somewhere we cannot verify.
-                          </p>
-                        </div>
-                      </div>
-                    </section>
-                  )}
-
-                {(activeCategory === 'All' || activeCategory === 'MeetUps') && filteredPlaces.length > 0 && (
-                  <section className="space-y-4">
-                    <h2 className={`text-sm font-black uppercase tracking-widest ${appTheme === 'dark' ? 'text-neutral-400' : 'text-zinc-400'}`}>
-                      📍 Popular Places & Meetup Spots
-                    </h2>
-
-                    <div className="flex space-x-4 overflow-x-auto scrollbar-none pb-2" style={{ scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' }}>
-                      {filteredPlaces.map((spot) => (
-                        <motion.div
-                          key={spot.id}
-                          whileHover={{ y: -4 }}
-                          className={`w-72 shrink-0 rounded-[24px] overflow-hidden border flex flex-col justify-between snap-start ${
-                            appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-zinc-150'
-                          }`}
-                        >
-                          <div className="h-36 relative bg-zinc-200">
-                            {/* No photo from Google means no photo. It used to
-                                fall back to a stock image of a different venue of
-                                the same category — see the note in the builder. */}
-                            {spot.img ? (
-                              <img src={spot.img} alt={spot.name} className="w-full h-full object-cover" />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center bg-zinc-100 dark:bg-neutral-800">
-                                <MapPin className="w-7 h-7 text-zinc-300 dark:text-neutral-600" />
-                              </div>
-                            )}
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent"></div>
-                            
-                            <span className="absolute top-3 left-3 text-[9px] bg-white text-zinc-800 font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow border border-zinc-100">
-                              ☕ {spot.type}
-                            </span>
-                            <span className="absolute bottom-3 left-3 text-[10px] text-white font-black flex items-center">
-                              <MapPin className="w-3.5 h-3.5 text-[#0F8A5F] mr-0.5 animate-pulse" />
-                              {spot.distanceMeters}m away
-                            </span>
-                          </div>
-
-                          <div className="p-5 flex-1 flex flex-col justify-between space-y-3.5">
-                            <div>
-                              <div className="flex items-start justify-between gap-1.5">
-                                <h4 className={`font-extrabold text-xs truncate leading-tight flex-1 ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>
-                                  {spot.name}
-                                </h4>
-                                {/* Rendered only when the places API actually
-                                    returned a rating. This used to read
-                                    `spot.rating.toFixed(1)` against a number that
-                                    defaulted to 4.5, so every venue displayed a
-                                    score — and with strictNullChecks off, the
-                                    nullable version would have crashed here
-                                    instead of failing to compile. */}
-                                {typeof spot.rating === 'number' && (
-                                  <div className="flex items-center space-x-0.5 bg-amber-500/15 px-1.5 py-0.5 rounded text-amber-500 text-[9px] font-black shrink-0">
-                                    <span>⭐</span>
-                                    <span>{spot.rating.toFixed(1)}</span>
-                                  </div>
-                                )}
-                              </div>
-                              <p className="text-[10px] text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
-                                {spot.desc}
-                              </p>
-                            </div>
-
-                            <div className="flex items-center justify-between pt-2.5 border-t border-zinc-100 dark:border-neutral-800/60 text-[10px]">
-                              {/* Never assume open. This used to hardcode the
-                                  string "Open Now" and paint it green for every
-                                  venue, which is how you send someone to a locked
-                                  door at a library that closed at 5pm. */}
-                              {spot.openNow === 'Open Now' ? (
-                                <span className="font-extrabold text-[#0F8A5F]">🟢 Open now</span>
-                              ) : spot.openNow === 'Closed' ? (
-                                <span className="font-extrabold text-zinc-400">🔴 Closed</span>
-                              ) : (
-                                <span className="font-semibold text-zinc-400">Hours unknown</span>
-                              )}
-                              <button
-                                onClick={() => {
-                                  navigator.clipboard.writeText(`Let's meet at ${spot.name}, address: ${spot.address}`);
-                                  showToast(`Suggested "${spot.name}" as safe meetup spot!`);
-                                  triggerBeep(480, 0.05);
-                                }}
-                                className="py-1.5 px-3 bg-[#0F8A5F]/15 hover:bg-[#0F8A5F]/25 text-[#0F8A5F] font-black rounded-lg transition active:scale-95"
-                              >
-                                Meet Here
-                              </button>
-                            </div>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </section>
-                )}
+                <PopularPlacesSection activeCategory={activeCategory} placesUnavailableReason={placesUnavailableReason} showToast={showToast} filteredPlaces={filteredPlaces}  appTheme={appTheme} triggerBeep={triggerBeep} />
 
                 {/* E. BASED ON YOUR INTERESTS SECTION */}
-                {(activeCategory === 'All' || activeCategory === 'MeetUps') && (
-                  <section className="space-y-4">
-                    <h2 className={`text-sm font-black uppercase tracking-widest ${appTheme === 'dark' ? 'text-neutral-400' : 'text-zinc-400'}`}>
-                      ✨ Based On Your Interests
-                    </h2>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {filteredCommunities.slice(0, 4).map((comm) => {
-                        const isJoined = joinedCommunityIds.includes(comm.id);
-                        return (
-                          <div key={comm.id} className={`p-4 rounded-[24px] border flex items-center space-x-3.5 ${
-                            appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-zinc-150'
-                          }`}>
-                            <div className="w-13 h-13 rounded-2xl overflow-hidden bg-neutral-950 shrink-0">
-                              <img src={comm.image} alt={comm.name} className="w-full h-full object-cover" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <h4 className={`font-extrabold text-xs truncate ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>{comm.name}</h4>
-                              <p className="text-[10px] text-zinc-400 truncate mt-0.5">{comm.description}</p>
-                              <span className="text-[9px] font-black text-[#0F8A5F] block mt-1 uppercase tracking-wider">{comm.memberCount} members active</span>
-                            </div>
-                            {isJoined ? (
-                              <button
-                                onClick={() => {
-                                  setSelectedCommunityId(comm.id);
-                                  triggerBeep(400, 0.05);
-                                }}
-                                className="p-2 bg-[#0F8A5F]/10 hover:bg-[#0F8A5F]/15 text-[#0F8A5F] rounded-xl text-[10px] font-black transition cursor-pointer"
-                              >
-                                View Chat
-                              </button>
-                            ) : (
-                              <button
-                                onClick={() => {
-                                  setJoinedCommunityIds([...joinedCommunityIds, comm.id]);
-                                  showToast(`Joined ${comm.name}!`);
-                                  triggerBeep(450, 0.05);
-                                }}
-                                className="p-2 bg-[#0F8A5F] hover:bg-[#0c734f] text-white rounded-xl transition cursor-pointer"
-                              >
-                                <Plus className="w-4 h-4" />
-                              </button>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </section>
-                )}
+                <InterestPicksSection activeCategory={activeCategory} joinedCommunityIds={joinedCommunityIds} setJoinedCommunityIds={setJoinedCommunityIds} setSelectedCommunityId={setSelectedCommunityId} showToast={showToast} filteredCommunities={filteredCommunities}  appTheme={appTheme} triggerBeep={triggerBeep} />
 
                 {/* -------------------------------------------------- */}
                 {/* CROSSED PATHS TAB */}
@@ -1991,19 +488,19 @@ const ExploreTab = React.memo(function ExploreTab({
                       return (
                         <>
                           <div className="space-y-2">
-                            <h2 className={`text-sm font-black uppercase tracking-widest ${appTheme === 'dark' ? 'text-neutral-400' : 'text-zinc-400'}`}>
+                            <h2 className={`text-sm font-bold uppercase tracking-widest ${appTheme === 'dark' ? 'text-neutral-400' : 'text-neutral-400'}`}>
                               📍 Venue Logs & Crossed Paths
                             </h2>
-                            <p className="text-xs text-zinc-400 leading-relaxed font-sans">
+                            <p className="text-xs text-neutral-400 leading-relaxed font-sans">
                               These are the real physical spots where you and active neighbors were within 50m of each other around the {currentCellName} grid.
                             </p>
                           </div>
 
                           {crossedPathsData.length === 0 ? (
-                            <div className="text-center py-16 px-5 flex flex-col items-center justify-center space-y-4 bg-white dark:bg-neutral-900 rounded-[24px] border border-dashed border-zinc-200 dark:border-neutral-800">
+                            <div className="text-center py-16 px-5 flex flex-col items-center justify-center space-y-4 bg-white dark:bg-neutral-900 rounded-3xl border border-dashed border-neutral-200 dark:border-neutral-800">
                               <div className="text-3xl">📡</div>
-                              <h3 className="font-extrabold text-sm">No Crossed Paths Logged</h3>
-                              <p className="text-xs text-zinc-500 max-w-xs leading-normal">
+                              <h3 className="font-semibold text-sm">No Crossed Paths Logged</h3>
+                              <p className="text-xs text-neutral-500 max-w-xs leading-normal">
                                 Go out and walk around {currentCellName} to cross paths with neighbors offline! Your phone logs connections securely.
                               </p>
                             </div>
@@ -2013,8 +510,8 @@ const ExploreTab = React.memo(function ExploreTab({
                                 <motion.div
                                   key={cp.id}
                                   whileHover={{ scale: 1.01 }}
-                                  className={`p-4.5 rounded-[24px] border flex items-center justify-between transition ${
-                                    appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-zinc-150 shadow-sm'
+                                  className={`p-4.5 rounded-3xl border flex items-center justify-between transition ${
+                                    appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-neutral-150 shadow-sm'
                                   }`}
                                 >
                                   <div className="flex items-center space-x-3.5 min-w-0">
@@ -2022,24 +519,24 @@ const ExploreTab = React.memo(function ExploreTab({
                                       {cp.neighborEmoji}
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                      <h4 className={`font-extrabold text-xs truncate ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>
+                                      <h4 className={`font-medium text-xs truncate ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>
                                         Crossed paths with {cp.neighborName}
                                       </h4>
-                                      <p className="text-[10px] text-zinc-450 font-sans mt-0.5 flex items-center">
+                                      <p className="text-xs text-neutral-450 font-sans mt-0.5 flex items-center">
                                         <MapPin className="w-3 h-3 text-[#0F8A5F] mr-0.5 animate-pulse" />
-                                        at <span className="font-semibold text-zinc-500 ml-1 truncate">{cp.locationName}</span>
+                                        at <span className="font-semibold text-neutral-500 ml-1 truncate">{cp.locationName}</span>
                                       </p>
                                     </div>
                                   </div>
 
                                   <div className="text-right shrink-0">
-                                    <span className="text-[9.5px] font-mono text-zinc-450 block">{cp.timestamp}</span>
+                                    <span className="text-xs text-neutral-450 block">{cp.timestamp}</span>
                                     <button
                                       onClick={() => {
                                         onOpenNeighborChat(cp.neighborId);
                                         triggerBeep(450, 0.05);
                                       }}
-                                      className="mt-1 text-[10px] font-black uppercase text-[#0F8A5F] hover:underline"
+                                      className="mt-1 text-xs font-medium uppercase text-[#0F8A5F] hover:underline"
                                     >
                                       Chat
                                     </button>
@@ -2060,25 +557,25 @@ const ExploreTab = React.memo(function ExploreTab({
                 {activeCategory === 'Safety & Privacy' && (
                   <section className="space-y-6">
                     <div className="space-y-1.5">
-                      <h2 className={`text-sm font-black uppercase tracking-widest ${appTheme === 'dark' ? 'text-neutral-400' : 'text-zinc-400'}`}>
+                      <h2 className={`text-sm font-bold uppercase tracking-widest ${appTheme === 'dark' ? 'text-neutral-400' : 'text-neutral-400'}`}>
                         🛡️ Safety, Ghost Mode & Privacy
                       </h2>
-                      <p className="text-xs text-zinc-400 leading-normal font-sans">
+                      <p className="text-xs text-neutral-400 leading-normal font-sans">
                         Manage your proximity visibility, exact coordinates, and trust parameters instantly.
                       </p>
                     </div>
 
                     <div className="space-y-4">
                       {/* Ghost Mode Card */}
-                      <div className={`p-5 rounded-[24px] border flex items-start justify-between space-x-4 ${
-                        appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-zinc-150 shadow-sm'
+                      <div className={`p-5 rounded-3xl border flex items-start justify-between space-x-4 ${
+                        appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-neutral-150 shadow-sm'
                       }`}>
                         <div className="space-y-1.5 flex-1">
                           <div className="flex items-center space-x-1.5">
                             <span className="text-sm">👻</span>
-                            <span className={`text-xs font-black ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>Ghost Mode Proximity</span>
+                            <span className={`text-xs font-medium ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>Ghost Mode Proximity</span>
                           </div>
-                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-relaxed font-sans">
+                          <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed font-sans">
                             Your profile will be completely hidden from all neighbor radars, and you won't show up in any proximity filter searches.
                           </p>
                         </div>
@@ -2089,7 +586,7 @@ const ExploreTab = React.memo(function ExploreTab({
                             showToast(isGhostMode ? 'Ghost mode turned OFF' : 'Ghost mode active! You are now hidden 👻');
                           }}
                           className={`w-11 h-6 rounded-full transition-all duration-300 relative shrink-0 ${
-                            isGhostMode ? 'bg-emerald-500' : 'bg-zinc-350 dark:bg-neutral-800'
+                            isGhostMode ? 'bg-emerald-500' : 'bg-neutral-350 dark:bg-neutral-800'
                           }`}
                         >
                           <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-all duration-300 shadow ${
@@ -2099,15 +596,15 @@ const ExploreTab = React.memo(function ExploreTab({
                       </div>
 
                       {/* Fuzzy Location Card */}
-                      <div className={`p-5 rounded-[24px] border flex items-start justify-between space-x-4 ${
-                        appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-zinc-150 shadow-sm'
+                      <div className={`p-5 rounded-3xl border flex items-start justify-between space-x-4 ${
+                        appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-neutral-150 shadow-sm'
                       }`}>
                         <div className="space-y-1.5 flex-1">
                           <div className="flex items-center space-x-1.5">
                             <span className="text-sm">📍</span>
-                            <span className={`text-xs font-black ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>Fuzzy Coordinates (~100m)</span>
+                            <span className={`text-xs font-medium ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>Fuzzy Coordinates (~100m)</span>
                           </div>
-                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-relaxed font-sans">
+                          <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed font-sans">
                             Instead of exposing your precise street number, your coordinate location is randomized within a ~100m radius to preserve home privacy.
                           </p>
                         </div>
@@ -2118,7 +615,7 @@ const ExploreTab = React.memo(function ExploreTab({
                             showToast(privacyFuzzyLocation ? 'Precise location active' : 'Fuzzy coordinates active 📍');
                           }}
                           className={`w-11 h-6 rounded-full transition-all duration-300 relative shrink-0 ${
-                            privacyFuzzyLocation ? 'bg-emerald-500' : 'bg-zinc-350 dark:bg-neutral-800'
+                            privacyFuzzyLocation ? 'bg-emerald-500' : 'bg-neutral-350 dark:bg-neutral-800'
                           }`}
                         >
                           <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-all duration-300 shadow ${
@@ -2128,15 +625,15 @@ const ExploreTab = React.memo(function ExploreTab({
                       </div>
 
                       {/* Block Crossed Paths */}
-                      <div className={`p-5 rounded-[24px] border flex items-start justify-between space-x-4 ${
-                        appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-zinc-150 shadow-sm'
+                      <div className={`p-5 rounded-3xl border flex items-start justify-between space-x-4 ${
+                        appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-neutral-150 shadow-sm'
                       }`}>
                         <div className="space-y-1.5 flex-1">
                           <div className="flex items-center space-x-1.5">
                             <span className="text-sm">🚷</span>
-                            <span className={`text-xs font-black ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>Block Crossed Paths log</span>
+                            <span className={`text-xs font-medium ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>Block Crossed Paths log</span>
                           </div>
-                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-relaxed font-sans">
+                          <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed font-sans">
                             Prevent neighbors from seeing if you have crossed paths with them at local spots. Clears crossed history log immediately.
                           </p>
                         </div>
@@ -2147,7 +644,7 @@ const ExploreTab = React.memo(function ExploreTab({
                             showToast(privacyBlockCrossed ? 'Crossed paths enabled' : 'Crossed paths log blocked');
                           }}
                           className={`w-11 h-6 rounded-full transition-all duration-300 relative shrink-0 ${
-                            privacyBlockCrossed ? 'bg-emerald-500' : 'bg-zinc-350 dark:bg-neutral-800'
+                            privacyBlockCrossed ? 'bg-emerald-500' : 'bg-neutral-350 dark:bg-neutral-800'
                           }`}
                         >
                           <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-all duration-300 shadow ${
@@ -2157,15 +654,15 @@ const ExploreTab = React.memo(function ExploreTab({
                       </div>
 
                       {/* Friends Only Messaging */}
-                      <div className={`p-5 rounded-[24px] border flex items-start justify-between space-x-4 ${
-                        appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-zinc-150 shadow-sm'
+                      <div className={`p-5 rounded-3xl border flex items-start justify-between space-x-4 ${
+                        appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-neutral-150 shadow-sm'
                       }`}>
                         <div className="space-y-1.5 flex-1">
                           <div className="flex items-center space-x-1.5">
                             <span className="text-sm">🔒</span>
-                            <span className={`text-xs font-black ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>Friends Only Connection</span>
+                            <span className={`text-xs font-medium ${appTheme === 'dark' ? 'text-white' : 'text-neutral-900'}`}>Friends Only Connection</span>
                           </div>
-                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-relaxed font-sans">
+                          <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed font-sans">
                             Only verified friends and people with connections in common can send direct chat messages or see your profile bio tags.
                           </p>
                         </div>
@@ -2176,7 +673,7 @@ const ExploreTab = React.memo(function ExploreTab({
                             showToast(isFriendsOnly ? 'Open messages active' : 'Friends-only connections enforced');
                           }}
                           className={`w-11 h-6 rounded-full transition-all duration-300 relative shrink-0 ${
-                            isFriendsOnly ? 'bg-emerald-500' : 'bg-zinc-350 dark:bg-neutral-800'
+                            isFriendsOnly ? 'bg-emerald-500' : 'bg-neutral-350 dark:bg-neutral-800'
                           }`}
                         >
                           <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-all duration-300 shadow ${
@@ -2186,13 +683,13 @@ const ExploreTab = React.memo(function ExploreTab({
                       </div>
 
                       {/* SOS Emergency Lock (Red Alert Card) */}
-                      <div className="p-5 rounded-[24px] border border-red-950/40 bg-red-950/15 flex items-start justify-between space-x-4">
+                      <div className="p-5 rounded-3xl border border-red-950/40 bg-red-950/15 flex items-start justify-between space-x-4">
                         <div className="space-y-1.5 flex-1">
                           <div className="flex items-center space-x-1.5 text-red-550 dark:text-red-500">
                             <ShieldAlert className="w-4 h-4" />
-                            <span className="text-xs font-black">SOS Emergency Hide Mode</span>
+                            <span className="text-xs font-medium">SOS Emergency Hide Mode</span>
                           </div>
-                          <p className="text-[10px] text-red-650 dark:text-red-400 leading-relaxed font-sans">
+                          <p className="text-xs text-red-650 dark:text-red-400 leading-relaxed font-sans">
                             CRITICAL SAFETY SHIELD: Instantly turns off GPS transmission, blanks out your profile on nearby devices, and enforces complete stealth.
                           </p>
                         </div>
@@ -2202,7 +699,7 @@ const ExploreTab = React.memo(function ExploreTab({
                             triggerBeep(700, 0.15);
                           }}
                           className={`w-11 h-6 rounded-full transition-all duration-300 relative shrink-0 ${
-                            isEmergencyHide ? 'bg-red-600' : 'bg-zinc-350 dark:bg-neutral-800'
+                            isEmergencyHide ? 'bg-red-600' : 'bg-neutral-350 dark:bg-neutral-800'
                           }`}
                         >
                           <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-all duration-300 shadow ${
@@ -2225,220 +722,17 @@ const ExploreTab = React.memo(function ExploreTab({
       {/* ================================== */}
       {/* MODAL WINDOW: PUBLISH NEW BOARD POST */}
       {/* ================================== */}
-      <AnimatePresence>
-        {showNewPostModal && (
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className={`w-full max-w-md rounded-[28px] p-6 space-y-5 border text-xs leading-normal relative ${
-                appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800 text-white' : 'bg-white border-zinc-150 text-neutral-900'
-              }`}
-            >
-              <div className="flex justify-between items-center border-b border-zinc-200/50 dark:border-neutral-800/40 pb-3">
-                <span className="text-xs font-black uppercase tracking-widest text-[#0F8A5F]">Share a local post vibe</span>
-                <button onClick={() => setShowNewPostModal(false)} className="text-zinc-400 hover:text-white text-base">×</button>
-              </div>
-
-              {/* Text Area */}
-              <div className="space-y-1">
-                <label className="text-[10px] font-mono text-zinc-500 font-bold block uppercase">Details Content</label>
-                <textarea
-                  value={newPostContent}
-                  onChange={(e) => setNewPostContent(e.target.value)}
-                  placeholder="What's going on around this neighborhood block? Meetups, garage sales, or lost pets..."
-                  className="w-full h-24 bg-neutral-950 border border-neutral-850 rounded-2xl p-3 focus:outline-none focus:border-[#0F8A5F] text-xs font-sans text-white resize-none"
-                />
-              </div>
-
-              {/* Type Select */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[10px] font-mono text-zinc-500 font-bold block uppercase mb-1">Post Type</label>
-                  <select
-                    value={newPostType}
-                    onChange={(e) => setNewPostType(e.target.value as any)}
-                    className="w-full bg-neutral-950 border border-neutral-850 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none"
-                  >
-                    <option value="general">💬 General Post</option>
-                    <option value="activity">🏃 Activity Link</option>
-                    <option value="event">📅 Event Invitation</option>
-                    <option value="community_update">⚠️ Local Alert</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-mono text-zinc-500 font-bold block uppercase mb-1">Photo Attachment Link</label>
-                  <input
-                    type="text"
-                    value={newPostMedia}
-                    onChange={(e) => setNewPostMedia(e.target.value)}
-                    placeholder="Optional image URL..."
-                    className="w-full bg-neutral-950 border border-neutral-850 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Publish button */}
-              <div className="flex space-x-2 pt-2">
-                <button
-                  onClick={() => setShowNewPostModal(false)}
-                  className="flex-1 py-2 text-center text-xs bg-neutral-950 border border-neutral-800 text-neutral-400 hover:text-white rounded-xl"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleCreatePost}
-                  className="flex-1 py-2 text-center text-xs bg-[#0F8A5F] hover:bg-[#0c734f] text-white font-black rounded-xl shadow shadow-[#0F8A5F]/20"
-                >
-                  Publish Vibe
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      <NewPostModal showNewPostModal={showNewPostModal} setShowNewPostModal={setShowNewPostModal} newPostType={newPostType} setNewPostType={setNewPostType} newPostContent={newPostContent} setNewPostContent={setNewPostContent} newPostMedia={newPostMedia} setNewPostMedia={setNewPostMedia} handleCreatePost={handleCreatePost}  appTheme={appTheme} />
 
       {/* ================================== */}
       {/* MODAL WINDOW: AI ICEBREAKER RESULT */}
       {/* ================================== */}
-      <AnimatePresence>
-        {generatingIcebreakerForNeighbor && icebreakers.length > 0 && (
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className={`w-full max-w-sm rounded-[28px] p-6 space-y-4 border text-xs leading-normal relative ${
-                appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800 text-white' : 'bg-white border-zinc-150 text-neutral-900'
-              }`}
-            >
-              <div className="flex justify-between items-center">
-                <span className="text-xs font-black uppercase tracking-widest text-[#0F8A5F] flex items-center">
-                  <Sparkles className="w-4 h-4 text-yellow-400 mr-1 animate-pulse" />
-                  AI Icebreaker Crafted
-                </span>
-                <button onClick={() => setGeneratingIcebreakerForNeighbor(null)} className="text-zinc-400 hover:text-white text-base">×</button>
-              </div>
-
-              <div className="p-4 bg-neutral-950 rounded-2xl border border-neutral-850 relative">
-                <p className="text-zinc-300 font-sans italic text-xs leading-relaxed">
-                  "{icebreakers[0]}"
-                </p>
-              </div>
-
-              <div className="flex pt-1 space-x-2">
-                <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(icebreakers[0]);
-                    showToast("Icebreaker copied to clipboard!");
-                  }}
-                  className="flex-1 py-2 text-center text-xs bg-neutral-950 border border-neutral-800 text-zinc-300 hover:text-white rounded-xl"
-                >
-                  Copy Text
-                </button>
-                <button
-                  onClick={() => handleSendIcebreakerMessage(icebreakers[0])}
-                  className="flex-1 py-2 text-center text-xs bg-[#0F8A5F] hover:bg-[#0c734f] text-white font-black rounded-xl shadow shadow-[#0F8A5F]/20"
-                >
-                  Start Chat
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      <IcebreakersPanel generatingIcebreakerForNeighbor={generatingIcebreakerForNeighbor} setGeneratingIcebreakerForNeighbor={setGeneratingIcebreakerForNeighbor} icebreakers={icebreakers} showToast={showToast} handleSendIcebreakerMessage={handleSendIcebreakerMessage}  appTheme={appTheme} />
 
       {/* ================================== */}
       {/* MODAL WINDOW: CREATE NEW COMMUNITY */}
       {/* ================================== */}
-      <AnimatePresence>
-        {showCreateCommunityModal && (
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className={`w-full max-w-sm rounded-[28px] p-6 space-y-4 border text-xs leading-normal relative ${
-                appTheme === 'dark' ? 'bg-neutral-900 border-neutral-800 text-white' : 'bg-white border-zinc-150 text-neutral-900'
-              }`}
-            >
-              <div className="flex justify-between items-center border-b border-zinc-200/50 dark:border-neutral-800/40 pb-3">
-                <span className="text-xs font-black uppercase tracking-widest text-[#0F8A5F]">Establish a neighborhood board</span>
-                <button onClick={() => setShowCreateCommunityModal(false)} className="text-zinc-400 hover:text-white text-base">×</button>
-              </div>
-
-              <div className="space-y-3">
-                <div>
-                  <label className="text-[9px] uppercase font-mono text-zinc-500 font-bold block mb-1">Board Name</label>
-                  <input
-                    type="text"
-                    value={newCommName}
-                    onChange={(e) => setNewCommName(e.target.value)}
-                    placeholder="e.g. Surulere Chess Club, Ikeja Photographers..."
-                    className="w-full bg-neutral-950 border border-neutral-850 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-[#0F8A5F] text-white text-xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[9px] uppercase font-mono text-zinc-500 font-bold block mb-1">Category Theme</label>
-                  <select
-                    value={newCommCategory}
-                    onChange={(e) => setNewCommCategory(e.target.value)}
-                    className="w-full bg-neutral-950 border border-neutral-850 rounded-xl px-2.5 py-1.5 focus:outline-none text-white text-xs"
-                  >
-                    <option value="Study">📚 Study Group</option>
-                    <option value="Sports">🏃 Sports / Fitness</option>
-                    <option value="Business">💼 Professional Networking</option>
-                    <option value="Music">🎸 Music / Art</option>
-                    <option value="Faith">🙏 Faith discussion</option>
-                    <option value="Food">🍲 Food / Drinks</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[9px] uppercase font-mono text-zinc-500 font-bold block mb-1">Brief Description</label>
-                  <textarea
-                    value={newCommDescription}
-                    onChange={(e) => setNewCommDescription(e.target.value)}
-                    placeholder="What is this community board for?"
-                    className="w-full h-16 bg-neutral-950 border border-neutral-850 rounded-xl p-2.5 focus:outline-none focus:border-[#0F8A5F] text-white text-xs resize-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[9px] uppercase font-mono text-zinc-500 font-bold block mb-1">Cover Image Link URL (optional)</label>
-                  <input
-                    type="text"
-                    value={newCommImage}
-                    onChange={(e) => setNewCommImage(e.target.value)}
-                    placeholder="Paste optional photo link..."
-                    className="w-full bg-neutral-950 border border-neutral-850 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-[#0F8A5F] text-white text-xs"
-                  />
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex pt-1 space-x-2">
-                <button
-                  onClick={() => setShowCreateCommunityModal(false)}
-                  className="flex-1 py-1.5 text-center text-xs bg-neutral-950 border border-neutral-800 text-neutral-400 hover:text-white rounded-xl"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleCreateCommunity}
-                  className="flex-1 py-1.5 text-center text-xs bg-[#0F8A5F] hover:bg-[#0c734f] text-white font-black rounded-xl shadow shadow-[#0F8A5F]/20"
-                >
-                  Establish Board
-                </button>
-              </div>
-
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      <CreateCommunityModal showCreateCommunityModal={showCreateCommunityModal} setShowCreateCommunityModal={setShowCreateCommunityModal} newCommName={newCommName} setNewCommName={setNewCommName} newCommCategory={newCommCategory} setNewCommCategory={setNewCommCategory} newCommDescription={newCommDescription} setNewCommDescription={setNewCommDescription} newCommImage={newCommImage} setNewCommImage={setNewCommImage} handleCreateCommunity={handleCreateCommunity}  appTheme={appTheme} />
 
     </div>
   );

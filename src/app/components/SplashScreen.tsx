@@ -80,7 +80,7 @@ export default function SplashScreen() {
             >
               <Radar className="w-14 h-14 text-white" style={{ strokeWidth: 2 }} />
               {/* Connection node */}
-              <span className="absolute top-3 right-3 w-4 h-4 bg-[#FF7A59] rounded-full border-2 border-white shadow-md animate-pulse" />
+              <span className="absolute top-3 right-3 w-4 h-4 bg-[#0F8A5F] rounded-full border-2 border-white shadow-md animate-pulse" />
             </motion.div>
           </div>
 
@@ -91,10 +91,10 @@ export default function SplashScreen() {
             transition={{ delay: 2.0, duration: 0.8, ease: "easeOut" }}
             className="space-y-2 mt-6 text-center"
           >
-            <h2 className="text-[20px] font-semibold text-white font-sans tracking-wide leading-tight">
+            <h2 className="text-xl font-semibold text-white font-sans tracking-wide leading-tight">
               Meet Real People Nearby
             </h2>
-            <p className="text-[15px] font-normal text-white/80 leading-normal font-sans">
+            <p className="text-base font-normal text-white/80 leading-normal font-sans">
               Real friendships begin close to you.
             </p>
           </motion.div>

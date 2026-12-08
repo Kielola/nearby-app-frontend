@@ -60,14 +60,14 @@ export default function ReferralHub({ onBack, theme }: { onBack: () => void; the
   const [tab, setTab] = useState<Tab>('overview');
   const isDark = theme === 'dark';
 
-  const card = `border rounded-[24px] shadow-sm ${isDark ? 'bg-neutral-900/40 border-neutral-800' : 'bg-white border-stone-200/50'}`;
+  const card = `border rounded-[24px] shadow-sm ${isDark ? 'bg-neutral-900/40 border-neutral-800' : 'bg-white border-neutral-200/50'}`;
 
   if (program.loading) {
     return (
       <div className="space-y-6 text-left">
         <BackButton onBack={onBack} />
         <div className="flex flex-col items-center justify-center py-24 space-y-3">
-          <div className="w-8 h-8 rounded-full border-2 border-amber-500 border-t-transparent animate-spin" />
+          <div className="w-8 h-8 rounded-full border-2 border-[#0F8A5F] border-t-transparent animate-spin" />
           <span className="text-xs text-neutral-400 font-medium">Loading your rewards…</span>
         </div>
       </div>
@@ -83,7 +83,7 @@ export default function ReferralHub({ onBack, theme }: { onBack: () => void; the
           <p className="text-xs text-neutral-400">{program.error ?? 'Something went wrong.'}</p>
           <button
             onClick={() => void program.refresh()}
-            className="text-xs font-bold px-4 py-2 rounded-xl bg-amber-500 text-white"
+            className="text-xs font-medium px-4 py-2 rounded-xl bg-[#0F8A5F] text-white"
           >
             Try again
           </button>
@@ -102,13 +102,13 @@ export default function ReferralHub({ onBack, theme }: { onBack: () => void; the
       <div className={`${card} p-5 space-y-4`}>
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-3xl font-black tracking-tight">Nearby Rewards</h2>
+            <h2 className="text-3xl font-bold tracking-tight">Nearby Rewards</h2>
             <p className="text-xs text-neutral-400 font-medium mt-0.5">
               Invite friends, earn real rewards.
             </p>
           </div>
           {profile.isAmbassador && (
-            <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-500">
+            <span className="text-xs font-medium uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#0F8A5F]/15 text-#0F8A5F-500">
               Ambassador
             </span>
           )}
@@ -126,7 +126,7 @@ export default function ReferralHub({ onBack, theme }: { onBack: () => void; the
               <span
                 key={badge.id}
                 title={badge.description}
-                className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400"
+                className="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400"
               >
                 {badge.name}
               </span>
@@ -145,12 +145,12 @@ export default function ReferralHub({ onBack, theme }: { onBack: () => void; the
               <button
                 key={id}
                 onClick={() => setTab(id)}
-                className={`shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-bold transition ${
+                className={`shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition ${
                   active
-                    ? 'bg-amber-500 text-white'
+                    ? 'bg-[#0F8A5F] text-white'
                     : isDark
                       ? 'bg-neutral-900/60 text-neutral-400'
-                      : 'bg-stone-100 text-stone-500'
+                      : 'bg-neutral-100 text-neutral-500'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -205,7 +205,7 @@ function BackButton({ onBack }: { onBack: () => void }) {
   return (
     <button
       onClick={onBack}
-      className="flex items-center space-x-1.5 text-stone-500 hover:text-stone-800 dark:text-neutral-400 dark:hover:text-white text-xs font-bold py-1 select-none"
+      className="flex items-center space-x-1.5 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-white text-xs font-medium py-1 select-none"
     >
       <ChevronLeft className="w-4 h-4" />
       <span>Back to Settings</span>
@@ -216,10 +216,10 @@ function BackButton({ onBack }: { onBack: () => void }) {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-neutral-500/5 px-3 py-2.5">
-      <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wide block">
+      <span className="text-xs text-neutral-400 font-medium uppercase tracking-wide block">
         {label}
       </span>
-      <span className="text-sm font-black block mt-0.5 truncate">{value}</span>
+      <span className="text-sm font-bold block mt-0.5 truncate">{value}</span>
     </div>
   );
 }

@@ -7,19 +7,33 @@
 // what happened. `tests/styling-pipeline.test.ts` now guards it.
 import './index.css';
 
-import { StrictMode } from 'react';
+import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
 import App from './app/App.tsx';
 import { queryClient } from './lib/api/queryClient';
 import { AuthProvider } from './features/authentication/context/AuthContext';
 
+// `/admin` is the moderation desk, not a screen of the app. It shares this
+// bundle and this auth, but it is loaded on demand so the phone build never
+// pays for a desk nobody opens from a handset.
+const isAdminRoute =
+  typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/admin';
+
+const AdminApp = isAdminRoute ? lazy(() => import('./features/admin/AdminApp.tsx')) : null;
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </QueryClientProvider>
+    {AdminApp ? (
+      <Suspense fallback={<div style={{ padding: 24, fontFamily: 'Inter, sans-serif' }}>Loading…</div>}>
+        <AdminApp />
+      </Suspense>
+    ) : (
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </QueryClientProvider>
+    )}
   </StrictMode>,
 );

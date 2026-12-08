@@ -1,16 +1,17 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { APIProvider, Map, AdvancedMarker, useMap } from '@vis.gl/react-google-maps';
 import { motion, AnimatePresence } from 'motion/react';
-import { MapPin, Compass, Navigation, Search, Settings, X, SlidersHorizontal, MessageSquare, User, RefreshCw } from 'lucide-react';
+import { MapPin, Compass, Navigation, Search, Settings, X, SlidersHorizontal, MessageSquare, User, RefreshCw, Satellite } from 'lucide-react';
 import { Neighbor } from '../../../types';
-import { NEIGHBORHOODS, LocationPreset } from '../../../mockData';
+import { NEIGHBORHOODS, UNKNOWN_LOCATION, LocationPreset } from '../../../mockData';
+import { toLatLng, type LatLng } from '../coords';
 
 const GOOGLE_MAPS_API_KEY =
   (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY ||
   (typeof process !== 'undefined' ? process.env?.GOOGLE_MAPS_PLATFORM_KEY : '') ||
   (import.meta as any).env?.VITE_GOOGLE_MAPS_PLATFORM_KEY ||
   (globalThis as any).GOOGLE_MAPS_PLATFORM_KEY ||
-  '';
+ '';
 const hasValidGoogleMapsKey = Boolean(GOOGLE_MAPS_API_KEY) && GOOGLE_MAPS_API_KEY !== 'YOUR_API_KEY';
 
 const getDynamicHotspots = (presetCity: string, streets: string[]) => {
@@ -53,7 +54,7 @@ export interface GoogleMapIntegrationProps {
 // Custom Helper Components
 function CustomPolyline({
   path,
-  color = '#00afef'
+  color = '#0F8A5F'
 }: {
   path: Array<{ lat: number; lng: number }>;
   color?: string;
@@ -137,30 +138,30 @@ function MapEventsHelper({ onMapLoaded }: { onMapLoaded: (map: google.maps.Map) 
 }
 
 const lightMapStyle = [
-  { "featureType": "all", "elementType": "geometry", "stylers": [{ "color": "#F4F5F7" }] },
-  { "featureType": "all", "elementType": "labels.text.fill", "stylers": [{ "color": "#4A4A4A" }] },
-  { "featureType": "all", "elementType": "labels.text.stroke", "stylers": [{ "color": "#F4F5F7" }] },
-  { "featureType": "poi", "elementType": "geometry", "stylers": [{ "color": "#EAECEF" }] },
-  { "featureType": "poi.park", "elementType": "geometry", "stylers": [{ "color": "#D3E9D9" }] },
+  { "featureType": "all", "elementType": "geometry", "stylers": [{ "color": "#F7F8FA" }] },
+  { "featureType": "all", "elementType": "labels.text.fill", "stylers": [{ "color": "#6E6E73" }] },
+  { "featureType": "all", "elementType": "labels.text.stroke", "stylers": [{ "color": "#F7F8FA" }] },
+  { "featureType": "poi", "elementType": "geometry", "stylers": [{ "color": "#ECECEC" }] },
+  { "featureType": "poi.park", "elementType": "geometry", "stylers": [{ "color": "#DDF7EC" }] },
   { "featureType": "road", "elementType": "geometry", "stylers": [{ "color": "#FFFFFF" }] },
-  { "featureType": "road", "elementType": "geometry.stroke", "stylers": [{ "color": "#E0E3E8" }] },
-  { "featureType": "water", "elementType": "geometry", "stylers": [{ "color": "#C9E2F2" }] }
+  { "featureType": "road", "elementType": "geometry.stroke", "stylers": [{ "color": "#ECECEC" }] },
+  { "featureType": "water", "elementType": "geometry", "stylers": [{ "color": "#DDF7EC" }] }
 ];
 
 const darkMapStyle = [
-  { "featureType": "all", "elementType": "geometry", "stylers": [{ "color": "#12141C" }] },
-  { "featureType": "all", "elementType": "labels.text.fill", "stylers": [{ "color": "#7F8C9D" }] },
-  { "featureType": "all", "elementType": "labels.text.stroke", "stylers": [{ "color": "#12141C" }] },
-  { "featureType": "poi", "elementType": "geometry", "stylers": [{ "color": "#1C1F2B" }] },
+  { "featureType": "all", "elementType": "geometry", "stylers": [{ "color": "#111315" }] },
+  { "featureType": "all", "elementType": "labels.text.fill", "stylers": [{ "color": "#6E6E73" }] },
+  { "featureType": "all", "elementType": "labels.text.stroke", "stylers": [{ "color": "#111315" }] },
+  { "featureType": "poi", "elementType": "geometry", "stylers": [{ "color": "#1A1C1F" }] },
   { "featureType": "poi.park", "elementType": "geometry", "stylers": [{ "color": "#152C22" }] },
-  { "featureType": "road", "elementType": "geometry", "stylers": [{ "color": "#1E2235" }] },
-  { "featureType": "road", "elementType": "geometry.stroke", "stylers": [{ "color": "#282E48" }] },
+  { "featureType": "road", "elementType": "geometry", "stylers": [{ "color": "#1A1C1F" }] },
+  { "featureType": "road", "elementType": "geometry.stroke", "stylers": [{ "color": "#1A1C1F" }] },
   { "featureType": "water", "elementType": "geometry", "stylers": [{ "color": "#0F1A24" }] }
 ];
 
 const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
   appTheme,
-  activeCoords,
+  activeCoords: rawActiveCoords,
   filteredNeighbors,
   onSelectNeighbor,
   userRadarEmoji,
@@ -194,6 +195,22 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
   // Redesign States
   const [showFiltersSheet, setShowFiltersSheet] = useState<boolean>(false);
   const [mapLoading, setMapLoading] = useState<boolean>(true);
+
+  /**
+   * The centre we hand to google.maps.
+   *
+   * The prop arrives as `userCoords || selectedPreset.coords`, and neither is
+   * guaranteed to be two finite numbers — an old localStorage entry or a
+   * half-resolved preset can be `{}`. google.maps throws
+   * "InvalidValueError: setCenter: not a LatLng or LatLngLiteral with finite
+   * coordinates" from its constructor, which kills the Radar screen before it
+   * paints. One validated value here covers the map, both marker layers, the
+   * route origin and every panTo.
+   */
+  const activeCoords = useMemo<LatLng>(
+    () => toLatLng(rawActiveCoords) ?? UNKNOWN_LOCATION.coords,
+    [rawActiveCoords]
+  );
 
   // Filter local states
   const [filterDistance, setFilterDistance] = useState<number>(1000);
@@ -348,13 +365,13 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
     const userMarkerIcon = L.divIcon({
       html: `
         <div class="relative flex items-center justify-center">
-          <div class="absolute w-24 h-24 rounded-full bg-[#00AFEF]/15 border border-[#00AFEF]/30 pointer-events-none"></div>
-          <div class="absolute w-12 h-12 rounded-full bg-[#00AFEF]/40 animate-ping" style="animation-duration: 3s;"></div>
-          <div class="relative w-6 h-6 bg-[#00AFEF] rounded-full border-4 border-white shadow-[0_0_15px_rgba(0,175,239,0.8)] flex items-center justify-center">
+          <div class="absolute w-24 h-24 rounded-full bg-[#0F8A5F]/15 border border-[#0F8A5F]/30 pointer-events-none"></div>
+          <div class="absolute w-12 h-12 rounded-full bg-[#0F8A5F]/40 animate-ping" style="animation-duration: 3s;"></div>
+          <div class="relative w-6 h-6 bg-[#0F8A5F] rounded-full border-4 border-white shadow-[0_0_15px_rgba(0,175,239,0.8)] flex items-center justify-center">
             <div class="w-1.5 h-1.5 bg-white rounded-full"></div>
           </div>
         </div>
-      `,
+ `,
       className: 'custom-leaflet-marker-user',
       iconSize: [24, 24],
       iconAnchor: [12, 12]
@@ -368,6 +385,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
       if (nb.id === 'nb-myai') return;
       
       const pos = getNeighborCoords(nb);
+      if (!pos) return;
       const isOnline = nb.onlineStatus === 'active' || nb.id === 'nb-1';
       const ringColor = isOnline ? 'ring-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]' : 'ring-neutral-400';
       const badgeColor = isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-neutral-400';
@@ -387,7 +405,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
               </span>
             </div>
           </div>
-        `,
+ `,
         className: 'custom-leaflet-marker-neighbor',
         iconSize: [56, 56],
         iconAnchor: [28, 28]
@@ -412,6 +430,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
     if (!L) return;
 
     const dest = getNeighborCoords(selectedNeighborForRoute);
+    if (!dest) return;
     const origin = activeCoords;
 
     const fetchRoute = async () => {
@@ -439,7 +458,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
 
             const points = coordinates.map((p: any) => [p.lat, p.lng]);
             const polyline = L.polyline(points, {
-              color: '#00afef',
+              color: '#0F8A5F',
               weight: 5,
               opacity: 0.85,
               dashArray: '5, 8'
@@ -464,7 +483,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
 
         const points = [[origin.lat, origin.lng], [dest.lat, dest.lng]];
         const polyline = L.polyline(points, {
-          color: '#ef4444',
+          color: '#DC2626',
           weight: 4,
           opacity: 0.7,
           dashArray: '6, 6'
@@ -517,8 +536,8 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
     setSelectedNeighborForRoute(nb);
     setComputedRoute(null);
     
-    if (map) {
-      const pos = getNeighborCoords(nb);
+    const pos = getNeighborCoords(nb);
+    if (map && pos) {
       map.setZoom(18);
       map.panTo(pos);
     }
@@ -586,8 +605,15 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
           const latitude = parseFloat(lat);
           const longitude = parseFloat(lon);
           
+          const searched = toLatLng({ lat: latitude, lng: longitude });
+          if (!searched) {
+            setAudioFeedback('That result had no usable coordinates.');
+            setTimeout(() => setAudioFeedback(""), 4000);
+            return;
+          }
+
           setIsMapLocked(true);
-          setUserCoords({ lat: latitude, lng: longitude });
+          setUserCoords(searched);
           setGpsSynced(true);
           
           const shortName = display_name.split(',')[0];
@@ -597,21 +623,21 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
           
           if (map) {
             map.setZoom(16);
-            map.panTo({ lat: latitude, lng: longitude });
+            map.panTo(searched);
           }
           if (leafletMapRef.current) {
             leafletMapRef.current.setZoom(16);
             leafletMapRef.current.setView([latitude, longitude]);
           }
         } else {
-          const activeEpicenter = selectedPreset.coords;
+          const activeEpicenter = toLatLng(selectedPreset?.coords) ?? activeCoords;
           const hashVal = mapSearchInput.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
           const pseudoLatOffset = ((hashVal % 11) - 5) * 0.0012;
           const pseudoLngOffset = (((hashVal * 7) % 11) - 5) * 0.0012;
           
           const fallbackLat = activeEpicenter.lat + pseudoLatOffset;
           const fallbackLng = activeEpicenter.lng + pseudoLngOffset;
-          const fallbackCoords = { lat: fallbackLat, lng: fallbackLng };
+          const fallbackCoords = toLatLng({ lat: fallbackLat, lng: fallbackLng }) ?? activeCoords;
           const formattedAddress = `${mapSearchInput}, ${fallbackCityName}, Nigeria`;
           
           setIsMapLocked(true);
@@ -634,11 +660,11 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
       }
     } catch (err) {
       console.warn("Manual Nominatim lookup failed:", err);
-      const activeEpicenter = selectedPreset.coords;
+      const activeEpicenter = toLatLng(selectedPreset?.coords) ?? activeCoords;
       const hashVal = mapSearchInput.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
       const fallbackLat = activeEpicenter.lat + (((hashVal % 9) - 4) * 0.001);
       const fallbackLng = activeEpicenter.lng + ((((hashVal * 3) % 9) - 4) * 0.001);
-      const fallbackCoords = { lat: fallbackLat, lng: fallbackLng };
+      const fallbackCoords = toLatLng({ lat: fallbackLat, lng: fallbackLng }) ?? activeCoords;
       
       setIsMapLocked(true);
       setUserCoords(fallbackCoords);
@@ -659,14 +685,17 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
     }
   };
 
-  const getNeighborCoords = (nb: Neighbor) => {
+  const getNeighborCoords = (nb: Neighbor): LatLng | null => {
     const lat = nb.latitude !== undefined ? nb.latitude : (activeCoords.lat + (nb.latOffset || 0) * 0.002);
     const lng = nb.longitude !== undefined ? nb.longitude : (activeCoords.lng + (nb.lngOffset || 0) * 0.002);
-    return { lat, lng };
+    // Marker positions have the same requirement as the centre. A row that
+    // sends latitude as a string, or a NaN offset, must skip its pin rather
+    // than take the map down with it.
+    return toLatLng({ lat, lng });
   };
 
   return (
-    <div className="w-full h-full absolute inset-0 overflow-hidden flex flex-col bg-[#070a13] font-sans">
+    <div className="w-full h-full absolute inset-0 overflow-hidden flex flex-col bg-[#111315] font-sans">
       
       {/* 1. Map Canvas Layer */}
       {usingGoogleMaps ? (
@@ -687,9 +716,9 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
               {/* User Location Pin */}
               <AdvancedMarker position={activeCoords} title="Your Location">
                 <div className="relative flex items-center justify-center pointer-events-none">
-                  <div className="absolute w-24 h-24 rounded-full bg-[#00AFEF]/15 border border-[#00AFEF]/25 animate-pulse" style={{ animationDuration: '3s' }} />
-                  <div className="absolute w-12 h-12 rounded-full bg-[#00AFEF]/30 animate-ping" style={{ animationDuration: '3s' }} />
-                  <div className="relative w-6 h-6 bg-[#00AFEF] rounded-full border-4 border-white dark:border-zinc-800 shadow-[0_0_15px_rgba(0,175,239,0.85)] flex items-center justify-center">
+                  <div className="absolute w-24 h-24 rounded-full bg-[#0F8A5F]/15 border border-[#0F8A5F]/25 animate-pulse" style={{ animationDuration: '3s' }} />
+                  <div className="absolute w-12 h-12 rounded-full bg-[#0F8A5F]/30 animate-ping" style={{ animationDuration: '3s' }} />
+                  <div className="relative w-6 h-6 bg-[#0F8A5F] rounded-full border-4 border-white dark:border-neutral-800 shadow-[0_0_15px_rgba(0,175,239,0.85)] flex items-center justify-center">
                     <div className="w-1.5 h-1.5 bg-white rounded-full" />
                   </div>
                 </div>
@@ -699,6 +728,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
               {mapFilteredNeighbors.map((nb) => {
                 if (nb.id === 'nb-myai') return null;
                 const pos = getNeighborCoords(nb);
+                if (!pos) return null;
                 const isOnline = nb.onlineStatus === 'active' || nb.id === 'nb-1';
                 const ringColor = isOnline ? 'ring-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'ring-neutral-400';
                 const badgeColor = isOnline ? 'bg-emerald-500' : 'bg-neutral-400';
@@ -723,7 +753,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                       className="flex flex-col items-center cursor-pointer select-none relative"
                       style={{ filter: "drop-shadow(0 6px 16px rgba(0,0,0,0.25))" }}
                     >
-                      <div className={`w-14 h-14 rounded-full border-4 border-white dark:border-zinc-800 p-0.5 flex items-center justify-center shadow-lg ring-2 ${ringColor} ring-offset-2 ring-offset-transparent bg-white dark:bg-zinc-800 relative`}>
+                      <div className={`w-14 h-14 rounded-full border-4 border-white dark:border-neutral-800 p-0.5 flex items-center justify-center shadow-lg ring-2 ${ringColor} ring-offset-2 ring-offset-transparent bg-white dark:bg-neutral-800 relative`}>
                         <div className={`w-full h-full ${nb.avatarColor} rounded-full flex items-center justify-center text-lg overflow-hidden`}>
                           {nb.customProfilePhoto ? (
                             <img src={nb.customProfilePhoto} referrerPolicy="no-referrer" className="w-full h-full object-cover rounded-full" alt={nb.name} />
@@ -731,10 +761,10 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                             <span>{nb.avatarEmoji}</span>
                           )}
                         </div>
-                        <span className={`absolute -top-1 -right-1 w-3.5 h-3.5 ${badgeColor} rounded-full border-2 border-white dark:border-zinc-800`} />
+                        <span className={`absolute -top-1 -right-1 w-3.5 h-3.5 ${badgeColor} rounded-full border-2 border-white dark:border-neutral-800`} />
                       </div>
                       <div className="mt-1.5">
-                        <span className="text-[9.5px] font-black px-2 py-0.5 rounded-full shadow-md bg-neutral-900/95 text-white border border-neutral-800/80 whitespace-nowrap leading-none">
+                        <span className="text-xs font-medium px-2 py-0.5 rounded-full shadow-md bg-neutral-900/95 text-white border border-neutral-800/80 whitespace-nowrap leading-none">
                           {nb.name}
                         </span>
                       </div>
@@ -746,17 +776,17 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
 
 
               {/* Directions Polyline Renderer */}
-              {selectedNeighborForRoute && (
+              {selectedNeighborForRoute && getNeighborCoords(selectedNeighborForRoute) && (
                 <DirectionsRendererComponent
                   origin={activeCoords}
-                  destination={getNeighborCoords(selectedNeighborForRoute)}
+                  destination={getNeighborCoords(selectedNeighborForRoute) as LatLng}
                   onRouteCalculated={setComputedRoute}
                 />
               )}
 
               {/* Polyline */}
               {selectedNeighborForRoute && computedRoute && computedRoute.path.length > 0 && (
-                <CustomPolyline path={computedRoute.path} color="#00AFEF" />
+                <CustomPolyline path={computedRoute.path} color="#0F8A5F" />
               )}
             </Map>
           </div>
@@ -784,13 +814,13 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleAddressSearch();
               }}
-              className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl h-9 pl-9 pr-3 text-xs text-neutral-800 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-[#00AFEF] transition-all"
+              className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl h-9 pl-9 pr-3 text-xs text-neutral-800 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-[#0F8A5F] transition-all"
             />
           </div>
 
           <button
             onClick={handleAddressSearch}
-            className="px-4.5 h-9 bg-[#00AFEF] hover:bg-[#00AFEF]/90 text-white rounded-xl text-xs font-bold transition active:scale-95 cursor-pointer"
+            className="px-4.5 h-9 bg-[#0F8A5F] hover:bg-[#0F8A5F]/90 text-white rounded-xl text-xs font-medium transition active:scale-95 cursor-pointer"
           >
             Go
           </button>
@@ -816,12 +846,12 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
             setShowFiltersSheet(true);
             triggerBeep(420, 0.05);
           }}
-          className="p-3 px-5 bg-white/80 dark:bg-black/60 backdrop-blur-md hover:bg-white dark:hover:bg-black text-neutral-800 dark:text-white rounded-full shadow-lg transition-all active:scale-95 flex items-center space-x-2 border border-white/20 dark:border-white/10 font-sans text-xs font-bold cursor-pointer"
+          className="p-3 px-5 bg-white/80 dark:bg-black/60 backdrop-blur-md hover:bg-white dark:hover:bg-black text-neutral-800 dark:text-white rounded-full shadow-lg transition-all active:scale-95 flex items-center space-x-2 border border-white/20 dark:border-white/10 font-sans text-xs font-medium cursor-pointer"
         >
-          <SlidersHorizontal className="w-4 h-4 text-[#00AFEF]" />
+          <SlidersHorizontal className="w-4 h-4 text-[#0F8A5F]" />
           <span>Filters</span>
           {(filterDistance !== 1000 || filterAge !== 'All' || filterGender !== 'All' || filterInterest !== 'All' || filterVerifiedOnly || filterHighlyTrustedOnly || filterAvailableToMeet || filterOnlineOnly) && (
-            <span className="w-2.5 h-2.5 rounded-full bg-[#00AFEF]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#0F8A5F]" />
           )}
         </button>
       </div>
@@ -838,8 +868,9 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
           }}
           className="w-12 h-12 rounded-full bg-white/70 dark:bg-black/60 backdrop-blur-md border border-white/20 dark:border-white/10 hover:bg-white dark:hover:bg-black text-neutral-800 dark:text-white flex items-center justify-center cursor-pointer transition shadow-lg hover:scale-105 active:scale-95"
           title="Toggle Map Satellite"
+          aria-label="Toggle satellite imagery"
         >
-          {mapType === 'roadmap' ? "📡" : "🗺️"}
+          <Satellite className="w-5 h-5 text-[#0F8A5F]" />
         </button>
 
         <button
@@ -855,19 +886,12 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
           className="w-12 h-12 rounded-full bg-white/70 dark:bg-black/60 backdrop-blur-md border border-white/20 dark:border-white/10 hover:bg-white dark:hover:bg-black text-neutral-800 dark:text-white flex items-center justify-center cursor-pointer transition shadow-lg hover:scale-105 active:scale-95"
           title="Reset Compass"
         >
-          <Compass className="w-5 h-5 text-[#00AFEF]" />
+          <Compass className="w-5 h-5 text-[#0F8A5F]" />
         </button>
 
-        <button
-          onClick={() => {
-            onToggleRadarSettings();
-            triggerBeep(420, 0.05);
-          }}
-          className="w-12 h-12 rounded-full bg-white/70 dark:bg-black/60 backdrop-blur-md border border-white/20 dark:border-white/10 hover:bg-white dark:hover:bg-black text-neutral-800 dark:text-white flex items-center justify-center cursor-pointer transition shadow-lg hover:scale-105 active:scale-95"
-          title="Radar settings"
-        >
-          <Settings className="w-5 h-5 text-[#00AFEF]" />
-        </button>
+        {/* A second "Radar settings" button sat here, doing exactly what the
+            sliders button in RadarTab's own top-right corner already does.
+            Two controls, one action, twelve pixels apart. */}
 
         <button
           onClick={() => {
@@ -886,7 +910,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
           className="w-12 h-12 rounded-full bg-white/70 dark:bg-black/60 backdrop-blur-md border border-white/20 dark:border-white/10 hover:bg-white dark:hover:bg-black text-neutral-800 dark:text-white flex items-center justify-center cursor-pointer transition shadow-lg hover:scale-105 active:scale-95"
           title="Center Map"
         >
-          <Navigation className="w-5 h-5 text-[#00AFEF] fill-[#00AFEF] transform rotate-45 translate-x-[1px] -translate-y-[1px]" />
+          <Navigation className="w-5 h-5 text-[#0F8A5F] fill-[#0F8A5F] transform rotate-45 translate-x-[1px] -translate-y-[1px]" />
         </button>
 
         <button
@@ -897,7 +921,16 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
               navigator.geolocation.getCurrentPosition(
                 async (p) => {
                   const { latitude, longitude } = p.coords;
-                  setUserCoords({ lat: latitude, lng: longitude });
+                  // A browser fix is normally finite, but a mocked or emulated
+                  // geolocation provider can hand back a partial object, and
+                  // this value goes straight into the map.
+                  const pinned = toLatLng({ lat: latitude, lng: longitude });
+                  if (!pinned) {
+                    setAudioFeedback('GPS returned an unusable position.');
+                    setTimeout(() => setAudioFeedback(""), 3000);
+                    return;
+                  }
+                  setUserCoords(pinned);
                   setGpsSynced(true);
                   setIsMapLocked(true);
                   const newP = await updatePresetWithCoordinates(latitude, longitude, true);
@@ -905,7 +938,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                   setTimeout(() => setAudioFeedback(""), 3000);
                   if (map) {
                     map.setZoom(17.5);
-                    map.panTo({ lat: latitude, lng: longitude });
+                    map.panTo(pinned);
                   }
                   if (leafletMapRef.current) {
                     leafletMapRef.current.setView([latitude, longitude], 16, { animate: true });
@@ -926,12 +959,18 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
           className="w-12 h-12 rounded-full bg-white/70 dark:bg-black/60 backdrop-blur-md border border-white/20 dark:border-white/10 hover:bg-white dark:hover:bg-black text-neutral-800 dark:text-white flex items-center justify-center cursor-pointer transition shadow-lg hover:scale-105 active:scale-95"
           title="Sync GPS location"
         >
-          <MapPin className="w-5 h-5 text-[#00AFEF]" />
+          <MapPin className="w-5 h-5 text-[#0F8A5F]" />
         </button>
       </div>
 
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 bg-white/60 dark:bg-black/50 border border-white/10 px-3 py-1 rounded-full text-[9px] text-neutral-600 dark:text-neutral-400 font-mono backdrop-blur pointer-events-none">
-        {mapFilteredNeighbors.length} people nearby • 100% Secure
+      {/* "0 people nearby • 100% Secure". Two problems. The claim of 100%
+          security is not something this app can make — there is no end-to-end
+          encryption — and it was printed on top of the Filters button and the
+          centre compass, because it was centred while both of those were too. */}
+      <div className="absolute bottom-16 left-4 z-10 bg-white/70 dark:bg-black/60 border border-white/10 px-3 py-1 rounded-full text-xs text-[#6E6E73] dark:text-neutral-300 backdrop-blur pointer-events-none">
+        {mapFilteredNeighbors.length === 0
+          ? 'No one nearby yet'
+          : `${mapFilteredNeighbors.length} ${mapFilteredNeighbors.length === 1 ? 'person' : 'people'} nearby`}
       </div>
 
       {/* Selected Neighbor Premium Bottom Sheet */}
@@ -942,7 +981,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: "100%", opacity: 0 }}
             transition={{ type: "spring", damping: 25, stiffness: 180 }}
-            className="absolute bottom-0 left-0 right-0 z-[1500] h-[55%] bg-white/90 dark:bg-zinc-950/90 backdrop-blur-2xl border-t border-white/20 dark:border-white/10 rounded-t-[32px] p-6 shadow-[0_-12px_40px_rgba(0,0,0,0.2)] flex flex-col justify-between"
+            className="absolute bottom-0 left-0 right-0 z-[1500] h-[55%] bg-white/90 dark:bg-neutral-950/90 backdrop-blur-2xl border-t border-white/20 dark:border-white/10 rounded-t-[32px] p-6 shadow-[0_-12px_40px_rgba(0,0,0,0.2)] flex flex-col justify-between"
           >
             <div className="absolute top-3 left-1/2 -translate-x-1/2 w-12 h-1 bg-black/10 dark:bg-white/20 rounded-full" />
             
@@ -960,7 +999,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
             <div className="mt-4 flex flex-col space-y-4 overflow-y-auto max-h-[85%] pr-1">
               <div className="flex items-center space-x-4">
                 <div className="relative flex-shrink-0">
-                  <div className={`w-[88px] h-[88px] rounded-full ${selectedNeighborForRoute.avatarColor} p-1 border-4 border-white dark:border-zinc-800 shadow-lg flex items-center justify-center overflow-hidden`}>
+                  <div className={`w-[88px] h-[88px] rounded-full ${selectedNeighborForRoute.avatarColor} p-1 border-4 border-white dark:border-neutral-800 shadow-lg flex items-center justify-center overflow-hidden`}>
                     {selectedNeighborForRoute.customProfilePhoto ? (
                       <img
                         src={selectedNeighborForRoute.customProfilePhoto}
@@ -972,21 +1011,21 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                       <span className="text-4xl">{selectedNeighborForRoute.avatarEmoji}</span>
                     )}
                   </div>
-                  <span className={`absolute bottom-1 right-1 w-4 h-4 rounded-full border-2 border-white dark:border-zinc-800 ${
+                  <span className={`absolute bottom-1 right-1 w-4 h-4 rounded-full border-2 border-white dark:border-neutral-800 ${
                     selectedNeighborForRoute.onlineStatus === 'active' ? 'bg-emerald-500 animate-pulse' : 'bg-neutral-400'
                   }`} />
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-[22px] font-black leading-tight text-neutral-900 dark:text-white truncate">
+                  <h3 className="text-2xl font-bold leading-tight text-neutral-900 dark:text-white truncate">
                     {selectedNeighborForRoute.name}
                   </h3>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400 font-mono">
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400 ">
                     @{selectedNeighborForRoute.username} • {selectedNeighborForRoute.ageRange || '23'} yrs
                   </p>
                   
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
-                    <span className="text-xs font-bold text-[#00AFEF] bg-[#00AFEF]/10 px-2.5 py-0.5 rounded-full">
+                    <span className="text-xs font-medium text-[#0F8A5F] bg-[#0F8A5F]/10 px-2.5 py-0.5 rounded-full">
                       📍 {selectedNeighborForRoute.distanceMeters === undefined
                         ? 'Distance unknown'
                         : `${selectedNeighborForRoute.distanceMeters >= 1000
@@ -994,9 +1033,9 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                             : `${selectedNeighborForRoute.distanceMeters}m`} Away`}
                     </span>
                     
-                    <div className="flex items-center text-amber-500 text-xs font-bold">
-                      <span>⭐</span>
-                      <span className="ml-1 text-neutral-800 dark:text-white font-mono">
+                    <div className="flex items-center text-[#0F8A5F] text-xs font-medium">
+                      <span>Trust</span>
+                      <span className="ml-1 text-neutral-800 dark:text-white ">
                         {selectedNeighborForRoute.trustScore !== undefined 
                           ? selectedNeighborForRoute.trustScore.toFixed(1) 
                           : "4.8"}
@@ -1010,15 +1049,15 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
               </div>
 
               <div className="space-y-1">
-                <span className="text-[10px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-black block">About</span>
+                <span className="text-xs uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-medium block">About</span>
                 <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed italic bg-black/5 dark:bg-white/5 p-3 rounded-2xl border border-black/5 dark:border-white/5">
-                  "{selectedNeighborForRoute.bio || "Hi! I am using Nearby to discover new friends and safe hangouts."}"
+ "{selectedNeighborForRoute.bio || "Hi! I am using Nearby to discover new friends and safe hangouts."}"
                 </p>
               </div>
 
               {selectedNeighborForRoute.interests && selectedNeighborForRoute.interests.length > 0 && (
                 <div className="space-y-1.5">
-                  <span className="text-[10px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-black block">Interests</span>
+                  <span className="text-xs uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-medium block">Interests</span>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedNeighborForRoute.interests.map((interest, index) => (
                       <span
@@ -1042,7 +1081,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                     setActiveTab('chat');
                   }
                 }}
-                className="py-3 px-1 bg-[#00AFEF] hover:bg-[#00AFEF]/90 text-white rounded-2xl font-bold text-sm shadow-md hover:scale-[1.02] active:scale-[0.98] transition flex items-center justify-center space-x-1.5 cursor-pointer"
+                className="py-3 px-1 bg-[#0F8A5F] hover:bg-[#0F8A5F]/90 text-white rounded-2xl font-bold text-sm shadow-md hover:scale-[1.02] active:scale-[0.98] transition flex items-center justify-center space-x-1.5 cursor-pointer"
               >
                 <MessageSquare className="w-4.5 h-4.5" />
                 <span>Message</span>
@@ -1055,7 +1094,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                     onScheduleMeetup(selectedNeighborForRoute);
                   }
                 }}
-                className="py-3 px-1 bg-[#25D366] hover:bg-[#25D366]/90 text-white rounded-2xl font-bold text-sm shadow-md hover:scale-[1.02] active:scale-[0.98] transition flex items-center justify-center space-x-1.5 cursor-pointer"
+                className="py-3 px-1 bg-[#0F8A5F] hover:bg-[#0F8A5F]/90 text-white rounded-2xl font-bold text-sm shadow-md hover:scale-[1.02] active:scale-[0.98] transition flex items-center justify-center space-x-1.5 cursor-pointer"
               >
                 <Navigation className="w-4.5 h-4.5" />
                 <span>Meet Up</span>
@@ -1088,7 +1127,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: "100%", opacity: 0 }}
             transition={{ type: "spring", damping: 25, stiffness: 180 }}
-            className="absolute bottom-0 left-0 right-0 z-[1500] h-[65%] bg-white/95 dark:bg-zinc-950/95 backdrop-blur-2xl border-t border-white/20 dark:border-white/10 rounded-t-[32px] p-6 shadow-[0_-12px_40px_rgba(0,0,0,0.2)] flex flex-col justify-between overflow-hidden"
+            className="absolute bottom-0 left-0 right-0 z-[1500] h-[65%] bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border-t border-white/20 dark:border-white/10 rounded-t-[32px] p-6 shadow-[0_-12px_40px_rgba(0,0,0,0.2)] flex flex-col justify-between overflow-hidden"
           >
             <div className="absolute top-3 left-1/2 -translate-x-1/2 w-12 h-1 bg-black/10 dark:bg-white/20 rounded-full" />
             
@@ -1103,14 +1142,14 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
             </button>
 
             <div className="mt-4 flex flex-col space-y-4 overflow-y-auto max-h-[80%] pr-1">
-              <h3 className="text-lg font-black text-neutral-900 dark:text-white">
+              <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
                 Discovery Filters
               </h3>
 
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center text-xs">
                   <span className="font-bold text-neutral-500 dark:text-neutral-400">Radius Slider</span>
-                  <span className="font-black text-[#00AFEF]">{filterDistance} meters</span>
+                  <span className="font-bold text-[#0F8A5F]">{filterDistance} meters</span>
                 </div>
                 <input
                   type="range"
@@ -1122,12 +1161,12 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                     setFilterDistance(Number(e.target.value));
                     triggerBeep(380, 0.02);
                   }}
-                  className="w-full h-1.5 rounded-lg cursor-pointer accent-[#00AFEF] bg-black/10 dark:bg-white/20"
+                  className="w-full h-1.5 rounded-lg cursor-pointer accent-[#0F8A5F] bg-black/10 dark:bg-white/20"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-xs font-bold text-neutral-500 dark:text-neutral-400 block">Age Range</span>
+                <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 block">Age Range</span>
                 <div className="grid grid-cols-4 gap-2">
                   {['All', '18-24', '25-34', '35+'].map((age) => (
                     <button
@@ -1136,10 +1175,10 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                         setFilterAge(age);
                         triggerBeep(390, 0.03);
                       }}
-                      className={`py-1.5 rounded-xl text-xs font-bold transition ${
+                      className={`py-1.5 rounded-xl text-xs font-medium transition ${
                         filterAge === age
-                          ? 'bg-[#00AFEF] text-white'
-                          : 'bg-black/5 dark:bg-white/5 text-neutral-600 dark:text-neutral-350 hover:bg-black/10 dark:hover:bg-white/10 text-neutral-800 dark:text-zinc-300'
+                          ? 'bg-[#0F8A5F] text-white'
+                          : 'bg-black/5 dark:bg-white/5 text-neutral-600 dark:text-neutral-350 hover:bg-black/10 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-300'
                       }`}
                     >
                       {age}
@@ -1149,7 +1188,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-xs font-bold text-neutral-500 dark:text-neutral-400 block">Gender</span>
+                <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 block">Gender</span>
                 <div className="grid grid-cols-4 gap-2">
                   {['All', 'Male', 'Female', 'Non-binary'].map((gender) => (
                     <button
@@ -1158,10 +1197,10 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                         setFilterGender(gender);
                         triggerBeep(390, 0.03);
                       }}
-                      className={`py-1.5 rounded-xl text-[11px] font-bold transition truncate ${
+                      className={`py-1.5 rounded-xl text-xs font-medium transition truncate ${
                         filterGender === gender
-                          ? 'bg-[#00AFEF] text-white'
-                          : 'bg-black/5 dark:bg-white/5 text-neutral-600 dark:text-neutral-350 hover:bg-black/10 dark:hover:bg-white/10 text-neutral-800 dark:text-zinc-300'
+                          ? 'bg-[#0F8A5F] text-white'
+                          : 'bg-black/5 dark:bg-white/5 text-neutral-600 dark:text-neutral-350 hover:bg-black/10 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-300'
                       }`}
                     >
                       {gender === 'Non-binary' ? 'Other' : gender}
@@ -1171,7 +1210,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-xs font-bold text-neutral-500 dark:text-neutral-400 block">Interests</span>
+                <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 block">Interests</span>
                 <div className="grid grid-cols-5 gap-1.5">
                   {['All', 'Tech', 'Music', 'Food', 'Design'].map((interest) => (
                     <button
@@ -1180,10 +1219,10 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                         setFilterInterest(interest);
                         triggerBeep(390, 0.03);
                       }}
-                      className={`py-1.5 rounded-xl text-xs font-bold transition ${
+                      className={`py-1.5 rounded-xl text-xs font-medium transition ${
                         filterInterest === interest
-                          ? 'bg-[#00AFEF] text-white'
-                          : 'bg-black/5 dark:bg-white/5 text-neutral-600 dark:text-neutral-350 hover:bg-black/10 dark:hover:bg-white/10 text-neutral-800 dark:text-zinc-300'
+                          ? 'bg-[#0F8A5F] text-white'
+                          : 'bg-black/5 dark:bg-white/5 text-neutral-600 dark:text-neutral-350 hover:bg-black/10 dark:hover:bg-white/10 text-neutral-800 dark:text-neutral-300'
                       }`}
                     >
                       {interest}
@@ -1194,7 +1233,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
 
               <div className="grid grid-cols-2 gap-2.5 pt-1.5">
                 <label className="flex items-center justify-between p-2 bg-black/5 dark:bg-white/5 rounded-xl border border-black/5 dark:border-white/5 cursor-pointer">
-                  <span className="text-[11px] font-bold text-neutral-600 dark:text-neutral-400">Verified Only</span>
+                  <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Verified Only</span>
                   <input
                     type="checkbox"
                     checked={filterVerifiedOnly}
@@ -1202,12 +1241,12 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                       setFilterVerifiedOnly(e.target.checked);
                       triggerBeep(410, 0.05);
                     }}
-                    className="w-4 h-4 rounded text-[#00AFEF] focus:ring-[#00AFEF] cursor-pointer"
+                    className="w-4 h-4 rounded text-[#0F8A5F] focus:ring-[#0F8A5F] cursor-pointer"
                   />
                 </label>
 
                 <label className="flex items-center justify-between p-2 bg-black/5 dark:bg-white/5 rounded-xl border border-black/5 dark:border-white/5 cursor-pointer">
-                  <span className="text-[11px] font-bold text-neutral-600 dark:text-neutral-400">Highly Trusted</span>
+                  <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Highly Trusted</span>
                   <input
                     type="checkbox"
                     checked={filterHighlyTrustedOnly}
@@ -1215,12 +1254,12 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                       setFilterHighlyTrustedOnly(e.target.checked);
                       triggerBeep(410, 0.05);
                     }}
-                    className="w-4 h-4 rounded text-[#00AFEF] focus:ring-[#00AFEF] cursor-pointer"
+                    className="w-4 h-4 rounded text-[#0F8A5F] focus:ring-[#0F8A5F] cursor-pointer"
                   />
                 </label>
 
                 <label className="flex items-center justify-between p-2 bg-black/5 dark:bg-white/5 rounded-xl border border-black/5 dark:border-white/5 cursor-pointer">
-                  <span className="text-[11px] font-bold text-neutral-600 dark:text-neutral-400">Available Now</span>
+                  <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Available Now</span>
                   <input
                     type="checkbox"
                     checked={filterAvailableToMeet}
@@ -1228,12 +1267,12 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                       setFilterAvailableToMeet(e.target.checked);
                       triggerBeep(410, 0.05);
                     }}
-                    className="w-4 h-4 rounded text-[#00AFEF] focus:ring-[#00AFEF] cursor-pointer"
+                    className="w-4 h-4 rounded text-[#0F8A5F] focus:ring-[#0F8A5F] cursor-pointer"
                   />
                 </label>
 
                 <label className="flex items-center justify-between p-2 bg-black/5 dark:bg-white/5 rounded-xl border border-black/5 dark:border-white/5 cursor-pointer">
-                  <span className="text-[11px] font-bold text-neutral-600 dark:text-neutral-400">Online Only</span>
+                  <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Online Only</span>
                   <input
                     type="checkbox"
                     checked={filterOnlineOnly}
@@ -1241,7 +1280,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                       setFilterOnlineOnly(e.target.checked);
                       triggerBeep(410, 0.05);
                     }}
-                    className="w-4 h-4 rounded text-[#00AFEF] focus:ring-[#00AFEF] cursor-pointer"
+                    className="w-4 h-4 rounded text-[#0F8A5F] focus:ring-[#0F8A5F] cursor-pointer"
                   />
                 </label>
               </div>
@@ -1252,7 +1291,7 @@ const GoogleMapIntegration = React.memo(function GoogleMapIntegration({
                 setShowFiltersSheet(false);
                 triggerBeep(450, 0.08);
               }}
-              className="py-3.5 bg-[#00AFEF] hover:bg-[#00AFEF]/90 text-white font-bold rounded-2xl text-sm transition active:scale-95 shadow-md flex items-center justify-center cursor-pointer mt-4"
+              className="py-3.5 bg-[#0F8A5F] hover:bg-[#0F8A5F]/90 text-white font-bold rounded-2xl text-sm transition active:scale-95 shadow-md flex items-center justify-center cursor-pointer mt-4"
             >
               Apply Filters ({mapFilteredNeighbors.length} found)
             </button>

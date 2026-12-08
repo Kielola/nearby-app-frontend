@@ -10,13 +10,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full font-sans flex flex-col gap-1.5">
         {label && (
-          <label className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+          <label className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
             {label}
           </label>
         )}
         <input
           ref={ref}
-          className={`w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-xl text-sm text-zinc-850 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#0F8A5F]/20 focus:border-[#0F8A5F] transition-all duration-250 ${className}`}
+          className={`w-full px-4 py-3 bg-neutral-50 dark:bg-neutral-900 border border-neutral-100 dark:border-neutral-800 rounded-xl text-sm text-neutral-850 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#0F8A5F]/20 focus:border-[#0F8A5F] transition-all duration-250 ${className}`}
           {...props}
         />
         {error && (

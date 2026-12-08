@@ -33,8 +33,8 @@ export default function ExploreTabView() {
             >
               <Suspense fallback={
                 <div className="flex flex-col items-center justify-center h-full space-y-4">
-                  <div className="w-10 h-10 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
-                  <p className="text-zinc-500 text-xs font-mono">Loading local maps & discovery...</p>
+                  <div className="w-10 h-10 border-4 border-emerald-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
+                  <p className="text-neutral-500 text-xs ">Loading local maps & discovery...</p>
                 </div>
               }>
                 <ExploreTab

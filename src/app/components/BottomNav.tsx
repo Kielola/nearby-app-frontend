@@ -1,6 +1,29 @@
 import { motion } from 'motion/react';
-import { MapPin, MessageCircle, User, Navigation, Compass, Radar } from 'lucide-react';
+import { MapPin, MessageCircle, User, Compass, Users, ShoppingBag } from 'lucide-react';
 import { useNearbyRuntime } from '../context/NearbyRuntimeContext';
+
+/**
+ * The app's bottom navigation.
+ *
+ * It used to be a floating pill: 90% width, lifted 16px off the bottom, rounded
+ * corners, backdrop blur and a drop shadow. That is a *web widget* sitting on
+ * top of the app — it reads as a card you could drag away. Native social apps
+ * put the bar flush against the bottom edge, full width, with a hairline
+ * separator and no shadow, because the bar is part of the frame, not content.
+ *
+ * Four items were also four copies of the same 30 lines with different words in
+ * them, so every future change meant four edits and three chances to forget
+ * one. It is one array now.
+ */
+
+const TABS = [
+  { id: 'radar',   label: 'Radar',   Icon: MapPin,        beep: 350 },
+  { id: 'chat',    label: 'Chat',    Icon: MessageCircle, beep: 380 },
+  { id: 'groups',  label: 'Groups',  Icon: Users,         beep: 388 },
+  { id: 'market',  label: 'Market',  Icon: ShoppingBag,   beep: 392 },
+  { id: 'explore', label: 'Explore', Icon: Compass,       beep: 395 },
+  { id: 'menu',    label: 'Profile', Icon: User,          beep: 410 },
+] as const;
 
 export default function BottomNav() {
   const {
@@ -17,143 +40,65 @@ export default function BottomNav() {
   // its payload. Coerce once here rather than casting at each use.
   const unreadTotal = Number(totalUnreadMessages) || 0;
 
+  const dark = appTheme === 'dark';
+
   return (
-    <>
-      {/* --- Unified Bottom Navigation bar matching NDS v2.0 --- */}
-      <div 
-        id="premium-bottom-nav"
-        className={`fixed bottom-[16px] left-1/2 -translate-x-1/2 w-[90%] h-[60px] rounded-[24px] border flex justify-around items-center px-3 z-30 shadow-[0_6px_24px_0_rgba(0,0,0,0.1)] backdrop-blur-xl transition-all duration-200 ${
-          appTheme === 'dark' 
-            ? 'bg-[#1A1C1F]/80 border-[#2A2D31]/30 text-white' 
-            : 'bg-[#FFFFFF]/85 border-[#ECECEC]/70 text-[#161616]'
-        }`}
-      >
-        
-        {/* Navigation Item: RADAR */}
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.18 }}
-          onClick={() => {
-            setActiveTab('radar');
-            triggerBeep(350, 0.08);
-          }}
-          className={`flex flex-col items-center justify-center transition cursor-pointer min-w-[50px] relative`}
-          style={{ minHeight: '40px' }}
-        >
-          <motion.div 
-            animate={{ scale: activeTab === 'radar' ? 1.05 : 1.0, y: activeTab === 'radar' ? -1 : 0 }} 
-            transition={{ duration: 0.18 }}
-            className={`${activeTab === 'radar' ? 'text-[#0F8A5F]' : 'text-[#8E8E93]'}`}
-            style={{
-              filter: activeTab === 'radar' ? 'drop-shadow(0 0 3px rgba(15,138,95,0.4))' : 'none'
-            }}
-          >
-            <MapPin className="w-[20px] h-[20px]" style={{ strokeWidth: 2.2 }} />
-          </motion.div>
-          <span className={`text-[10px] font-bold font-sans mt-0.5 transition-colors duration-180 ${
-            activeTab === 'radar' ? 'text-[#0F8A5F]' : 'text-[#8E8E93]'
-          }`}>
-            Radar
-          </span>
-        </motion.button>
- 
-        {/* Navigation Item: CHATS */}
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.18 }}
-          onClick={() => {
-            setActiveTab('chat');
-            setSelectedNeighbor(null); // Return to list if in thread
-            triggerBeep(380, 0.08);
-          }}
-          className={`flex flex-col items-center justify-center transition cursor-pointer relative min-w-[50px]`}
-          style={{ minHeight: '40px' }}
-        >
-          <div className="relative">
-            <motion.div 
-              animate={{ scale: activeTab === 'chat' ? 1.05 : 1.0, y: activeTab === 'chat' ? -1 : 0 }} 
-              transition={{ duration: 0.18 }}
-              className={`${activeTab === 'chat' ? 'text-[#0F8A5F]' : 'text-[#8E8E93]'}`}
-              style={{
-                filter: activeTab === 'chat' ? 'drop-shadow(0 0 3px rgba(15,138,95,0.4))' : 'none'
+    <nav
+      id="premium-bottom-nav"
+      aria-label="Primary"
+      className={`fixed bottom-0 inset-x-0 z-30 border-t transition-colors duration-200 ${
+        dark
+          ? 'bg-[#1A1C1F] border-[#2A2D31] text-white'
+          : 'bg-white border-[#ECECEC] text-[#161616]'
+      }`}
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+    >
+      <div className="flex items-stretch justify-around h-[60px]">
+        {TABS.map(({ id, label, Icon, beep }) => {
+          const active = activeTab === id;
+          const badge = id === 'chat' ? unreadTotal : 0;
+
+          return (
+            <button
+              key={id}
+              onClick={() => {
+                setActiveTab(id);
+                // Leaving the Chat tab means leaving any open thread, otherwise
+                // the list is still hidden behind it when you come back.
+                if (id === 'chat') setSelectedNeighbor(null);
+                triggerBeep(beep, 0.08);
               }}
+              aria-current={active ? 'page' : undefined}
+              className="relative flex flex-1 flex-col items-center justify-center gap-1 cursor-pointer select-none"
             >
-              <MessageCircle className="w-[20px] h-[20px]" style={{ strokeWidth: 2.2 }} />
-            </motion.div>
-            {unreadTotal > 0 && (
-              <span
-                className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-[#EF4444] text-white text-[9px] font-black flex items-center justify-center shadow-soft-sm pointer-events-none"
-                aria-label={`${unreadTotal} unread messages`}
+              <motion.span
+                animate={{ scale: active ? 1.06 : 1, y: active ? -1 : 0 }}
+                transition={{ duration: 0.18 }}
+                className={active ? 'text-[#0F8A5F]' : 'text-[#6E6E73]'}
               >
-                {unreadTotal > 99 ? '99+' : unreadTotal}
+                <Icon className="w-[22px] h-[22px]" strokeWidth={active ? 2.4 : 2} />
+              </motion.span>
+
+              <span
+                className={`text-xs leading-none ${
+                  active ? 'text-[#0F8A5F] font-semibold' : 'text-[#6E6E73] font-medium'
+                }`}
+              >
+                {label}
               </span>
-            )}
-          </div>
-          <span className={`text-[10px] font-bold font-sans mt-0.5 transition-colors duration-180 ${
-            activeTab === 'chat' ? 'text-[#0F8A5F]' : 'text-[#8E8E93]'
-          }`}>
-            Chat
-          </span>
-        </motion.button>
 
-        {/* Navigation Item: EXPLORE */}
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.18 }}
-          onClick={() => {
-            setActiveTab('explore');
-            triggerBeep(395, 0.08);
-          }}
-          className={`flex flex-col items-center justify-center transition cursor-pointer min-w-[50px] relative`}
-          style={{ minHeight: '40px' }}
-        >
-          <motion.div 
-            animate={{ scale: activeTab === 'explore' ? 1.05 : 1.0, y: activeTab === 'explore' ? -1 : 0 }} 
-            transition={{ duration: 0.18 }}
-            className={`${activeTab === 'explore' ? 'text-[#0F8A5F]' : 'text-[#8E8E93]'}`}
-            style={{
-              filter: activeTab === 'explore' ? 'drop-shadow(0 0 3px rgba(15,138,95,0.4))' : 'none'
-            }}
-          >
-            <Compass className="w-[20px] h-[20px]" style={{ strokeWidth: 2.2 }} />
-          </motion.div>
-          <span className={`text-[10px] font-bold font-sans mt-0.5 transition-colors duration-180 ${
-            activeTab === 'explore' ? 'text-[#0F8A5F]' : 'text-[#8E8E93]'
-          }`}>
-            Explore
-          </span>
-        </motion.button>
- 
-        {/* Navigation Item: PROFILE */}
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.18 }}
-          onClick={() => {
-            setActiveTab('menu');
-            triggerBeep(410, 0.08);
-          }}
-          className={`flex flex-col items-center justify-center transition cursor-pointer relative min-w-[50px]`}
-          style={{ minHeight: '40px' }}
-        >
-          <motion.div 
-            animate={{ scale: activeTab === 'menu' ? 1.05 : 1.0, y: activeTab === 'menu' ? -1 : 0 }} 
-            transition={{ duration: 0.18 }}
-            className={`${activeTab === 'menu' ? 'text-[#0F8A5F]' : 'text-[#8E8E93]'}`}
-            style={{
-              filter: activeTab === 'menu' ? 'drop-shadow(0 0 3px rgba(15,138,95,0.4))' : 'none'
-            }}
-          >
-            <User className="w-[20px] h-[20px]" style={{ strokeWidth: 2.2 }} />
-          </motion.div>
-          <span className={`text-[10px] font-bold font-sans mt-0.5 transition-colors duration-180 ${
-            activeTab === 'menu' ? 'text-[#0F8A5F]' : 'text-[#8E8E93]'
-          }`}>
-            Profile
-          </span>
-        </motion.button>
-
+              {badge > 0 && (
+                <span
+                  className="absolute top-1.5 right-1/2 translate-x-[14px] min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC2626] text-white text-xs font-semibold flex items-center justify-center"
+                  aria-label={`${badge} unread messages`}
+                >
+                  {badge > 99 ? '99+' : badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
-
-    </>
+    </nav>
   );
 }

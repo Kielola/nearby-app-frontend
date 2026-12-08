@@ -2,12 +2,14 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { onAuthStateChanged } from 'firebase/auth';
 import { useNearbyController } from './hooks/useNearbyController';
-import { NearbyRuntimeProvider } from './context/NearbyRuntimeContext';
+import { NearbyRuntimeProvider, useNearbyRuntime } from './context/NearbyRuntimeContext';
 import SplashScreen from './components/SplashScreen';
 import AuthGate from './components/AuthGate';
 import BannedScreen from './components/BannedScreen';
 import NearbyAppView from './components/NearbyAppView';
 import ReferralCapture from '../features/referrals/components/ReferralCapture';
+import GroupInviteCapture from '../features/groups/components/GroupInviteCapture';
+import { usePushRegistration } from '../features/notifications/usePushRegistration';
 import VerifyEmailGate from '../features/authentication/components/VerifyEmailGate';
 import { verificationRequiredFor } from '../features/authentication/services/verificationGate';
 import { auth } from '../firebase';
@@ -59,6 +61,16 @@ function EmailVerificationBoundary({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+/**
+ * Mounts the push registration hook inside the provider so it re-runs when the
+ * session appears, without App itself re-rendering on every auth tick.
+ */
+function PushRegistrar() {
+  const { currentUser, authLoading } = useNearbyRuntime();
+  usePushRegistration(Boolean(currentUser) && !authLoading);
+  return null;
+}
+
 export default function App() {
   const runtime = useNearbyController();
 
@@ -69,6 +81,10 @@ export default function App() {
           lands. Inside NearbyAppView it would only run after sign-in, by which
           point the invite link has already been left. Renders nothing. */}
       <ReferralCapture />
+      <GroupInviteCapture />
+      {/* Push registers once a real session exists. It is a no-op without a
+          VAPID key, and never blocks anything on the screen. */}
+      <PushRegistrar />
       {runtime.isSplashActive || runtime.authLoading ? (
         <SplashScreen />
       ) : !runtime.currentUser ? (

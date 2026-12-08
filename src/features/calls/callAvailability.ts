@@ -32,7 +32,7 @@ export const CALLS_ENABLED = false;
 export const CALL_COMING_SOON_TITLE = 'Voice & video calls are coming soon';
 
 export const CALL_COMING_SOON_BODY =
-  'We are putting the finishing touches on secure, end-to-end calling. ' +
+  'We are putting the finishing touches on secure voice and video calling. ' +
   'Keep chatting, posting and meeting up in the meantime — calling switches ' +
   'on for everyone the moment it is ready.';
 

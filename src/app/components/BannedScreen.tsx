@@ -18,15 +18,15 @@ export default function BannedScreen() {
           <div className="w-16 h-16 bg-red-950/30 border border-red-500/30 rounded-3xl flex items-center justify-center shadow-lg relative mb-6 animate-pulse">
             <ShieldAlert className="w-8 h-8 text-red-500" />
           </div>
-          <h1 className="text-2xl font-display font-black tracking-tight text-white mb-2 uppercase text-center">ACCOUNT BANNED</h1>
-          <p className="text-sm text-red-400 font-mono text-center font-bold mb-4">
+          <h1 className="text-2xl font-display font-bold tracking-tight text-white mb-2 uppercase text-center">ACCOUNT BANNED</h1>
+          <p className="text-sm text-red-400 text-center font-bold mb-4">
             SAFETY VIOLATION DETECTED
           </p>
           <div className="bg-neutral-900 border border-neutral-800 p-5 rounded-2xl max-w-sm text-center shadow-md space-y-4">
-            <p className="text-xs text-zinc-300 leading-relaxed">
-              Your account on nearby has been automatically suspended because you received <span className="text-red-400 font-bold font-mono">10 or more reports</span> from different verified members for harassment, unsafe behavior, or spam violations.
+            <p className="text-xs text-neutral-300 leading-relaxed">
+              Your account on nearby has been automatically suspended because you received <span className="text-red-400 font-bold ">10 or more reports</span> from different verified members for harassment, unsafe behavior, or spam violations.
             </p>
-            <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-mono">
+            <p className="text-xs text-neutral-500 uppercase tracking-widest ">
               Proximity Safety System V2 • Automated Ban
             </p>
           </div>
@@ -37,7 +37,7 @@ export default function BannedScreen() {
             triggerBeep(320, 0.2);
             await signOut(auth);
           }}
-          className="w-full py-3 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold font-display uppercase tracking-widest transition-all cursor-pointer shadow-lg mt-8"
+          className="w-full py-3 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-medium font-display uppercase tracking-widest transition-all cursor-pointer shadow-lg mt-8"
         >
           Sign Out of Account
         </button>

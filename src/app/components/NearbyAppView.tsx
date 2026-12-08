@@ -55,7 +55,7 @@ export default function NearbyAppView() {
   }, []);
 
   return (
-    <div className="h-screen w-full flex flex-col overflow-hidden bg-[#070a13]">
+    <div className="h-screen w-full flex flex-col overflow-hidden bg-[#111315]">
       <div className={`flex flex-col h-screen w-full ${theme.appBg} font-sans antialiased overflow-hidden relative transition-all duration-300`}>
         <AppHeaderAndBanners />
         <MainTabContent />

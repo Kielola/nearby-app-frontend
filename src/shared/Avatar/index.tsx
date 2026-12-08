@@ -11,7 +11,7 @@ export function Avatar({
   src,
   name,
   emoji,
-  color = '#A3A3A3',
+  color = '#6E6E73',
   size = 'md',
   className = ''
 }: AvatarProps) {
@@ -35,7 +35,7 @@ export function Avatar({
         src={src}
         alt={name || 'Avatar'}
         referrerPolicy="no-referrer"
-        className={`${sizes[size]} rounded-full object-cover border border-zinc-200 dark:border-zinc-800 ${className}`}
+        className={`${sizes[size]} rounded-full object-cover border border-neutral-200 dark:border-neutral-800 ${className}`}
       />
     );
   }

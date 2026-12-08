@@ -97,7 +97,7 @@ export default function AppModals() {
               </button>
             </div>
             
-            <p className="text-[11px] text-neutral-400">
+            <p className="text-xs text-neutral-400">
               Notes appear at the top of direct messages for 24 hours. Keep it snappy and Nigerian-style!
             </p>
 
@@ -108,9 +108,9 @@ export default function AppModals() {
                 value={userNoteText}
                 onChange={(e) => setUserNoteText(e.target.value)}
                 placeholder="Trekking around local jollof canteens... (60 chars)"
-                className="w-full bg-neutral-950 text-white placeholder-neutral-500 border border-neutral-800 py-2.5 px-3.5 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full bg-neutral-950 text-white placeholder-neutral-500 border border-neutral-800 py-2.5 px-3.5 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
-              <span className="text-[9px] text-neutral-500 font-mono text-right block pr-1">
+              <span className="text-xs text-neutral-500 text-right block pr-1">
                 {60 - userNoteText.length} characters left
               </span>
             </div>
@@ -118,7 +118,7 @@ export default function AppModals() {
             <button
               onClick={handleAddMyNote}
               disabled={!userNoteText.trim()}
-              className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 py-3 rounded-xl text-xs font-bold text-white text-center shadow-md transition"
+              className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 py-3 rounded-xl text-xs font-medium text-white text-center shadow-md transition"
             >
               Post Note Update 🚀
             </button>
@@ -137,13 +137,13 @@ export default function AppModals() {
                 <span>{showStoryChoiceModal.neighbor.avatarEmoji}</span>
               </div>
               <div className="min-w-0 flex-1">
-                <span className="font-bold text-xs block text-white truncate">{showStoryChoiceModal.neighbor.name}</span>
-                <span className="text-[10px] text-indigo-400 font-mono block truncate">@{showStoryChoiceModal.neighbor.username}</span>
+                <span className="font-medium text-xs block text-white truncate">{showStoryChoiceModal.neighbor.name}</span>
+                <span className="text-xs text-emerald-400 block truncate">@{showStoryChoiceModal.neighbor.username}</span>
               </div>
             </div>
             
             <div className="bg-neutral-950 p-3.5 rounded-2xl border border-neutral-850 text-xs text-neutral-300 leading-relaxed font-sans italic">
-              "{showStoryChoiceModal.note.text}"
+ "{showStoryChoiceModal.note.text}"
             </div>
             
             <div className="space-y-2 pt-2">
@@ -153,7 +153,7 @@ export default function AppModals() {
                   setShowStoryChoiceModal(null);
                   triggerBeep(520, 0.08);
                 }}
-                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl text-xs text-center transition active:scale-95 flex items-center justify-center space-x-1 cursor-pointer"
+                className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2.5 rounded-xl text-xs text-center transition active:scale-95 flex items-center justify-center space-x-1 cursor-pointer"
               >
                 <span>💬 Read Note & Start Chat</span>
               </button>
@@ -165,7 +165,7 @@ export default function AppModals() {
                   startStoryPlaylist(targetNbId);
                   triggerBeep(600, 0.1);
                 }}
-                className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs text-center transition active:scale-95 flex items-center justify-center space-x-1 cursor-pointer"
+                className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2.5 rounded-xl text-xs text-center transition active:scale-95 flex items-center justify-center space-x-1 cursor-pointer"
               >
                 <span>📸 Watch Status Story (Loop)</span>
               </button>
@@ -175,7 +175,7 @@ export default function AppModals() {
                   setShowStoryChoiceModal(null);
                   triggerBeep(300, 0.05);
                 }}
-                className="w-full bg-neutral-850 hover:bg-neutral-800 text-neutral-400 font-bold py-2 rounded-xl text-xs text-center transition cursor-pointer"
+                className="w-full bg-neutral-850 hover:bg-neutral-800 text-neutral-400 font-medium py-2 rounded-xl text-xs text-center transition cursor-pointer"
               >
                 Cancel
               </button>
@@ -196,18 +196,18 @@ export default function AppModals() {
               exit={{ opacity: 0, scale: 0.95 }}
               onClick={(e) => e.stopPropagation()}
               className={`w-full max-w-md rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh] ${
-                appTheme === 'dark' ? 'bg-[#1f2c34] text-neutral-100' : 'bg-white text-neutral-900 border border-neutral-100'
+                appTheme === 'dark' ? 'bg-[#1A1C1F] text-neutral-100' : 'bg-white text-neutral-900 border border-neutral-100'
               }`}
             >
               {/* Header */}
               <div className="p-4 border-b border-neutral-700/20 flex items-center justify-between">
                 <div>
                   <h3 className="font-bold text-sm">Media, Links & Docs</h3>
-                  <p className="text-[11px] text-zinc-400">with {selectedNeighbor.name}</p>
+                  <p className="text-xs text-neutral-400">with {selectedNeighbor.name}</p>
                 </div>
                 <button
                   onClick={() => setShowMediaGalleryModal(false)}
-                  className="p-1 rounded-full hover:bg-neutral-800/20 text-zinc-400"
+                  className="p-1 rounded-full hover:bg-neutral-800/20 text-neutral-400"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -222,10 +222,10 @@ export default function AppModals() {
                       setActiveMediaGalleryTab(tab);
                       triggerBeep(380, 0.05);
                     }}
-                    className={`flex-1 py-3 text-xs font-bold transition-all border-b-2 text-center capitalize whitespace-nowrap px-3 ${
+                    className={`flex-1 py-3 text-xs font-medium transition-all border-b-2 text-center capitalize whitespace-nowrap px-3 ${
                       activeMediaGalleryTab === tab
-                        ? 'border-[#25D366] text-[#25D366]'
-                        : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                        ? 'border-[#0F8A5F] text-[#0F8A5F]'
+                        : 'border-transparent text-neutral-400 hover:text-neutral-200'
                     }`}
                   >
                     {tab === 'voice' ? 'Voice Notes' : tab}
@@ -254,7 +254,7 @@ export default function AppModals() {
                     return (
                       <div className="h-full flex flex-col items-center justify-center py-20 text-center space-y-2">
                         <span className="text-3xl opacity-60">📁</span>
-                        <p className="text-xs text-zinc-400">No {activeMediaGalleryTab} found in this chat</p>
+                        <p className="text-xs text-neutral-400">No {activeMediaGalleryTab} found in this chat</p>
                       </div>
                     );
                   }
@@ -277,7 +277,7 @@ export default function AppModals() {
                                 </div>
                               </div>
                             )}
-                            <span className="absolute bottom-1 right-1 text-[8px] px-1 bg-black/60 rounded text-white font-mono">
+                            <span className="absolute bottom-1 right-1 text-xs px-1 bg-black/60 rounded text-white ">
                               {new Date(m.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' })}
                             </span>
                           </div>
@@ -292,10 +292,10 @@ export default function AppModals() {
                         {list.map((m) => (
                           <div key={m.id} className="p-3 bg-black/20 hover:bg-black/30 border border-neutral-700/25 rounded-xl flex items-center justify-between space-x-3">
                             <div className="flex items-center space-x-2.5 min-w-0">
-                              <FileText className="w-5 h-5 text-sky-400 flex-shrink-0" />
+                              <FileText className="w-5 h-5 text-emerald-400 flex-shrink-0" />
                               <div className="min-w-0">
-                                <h4 className="text-xs font-bold truncate max-w-[200px]">{m.fileName || 'document.pdf'}</h4>
-                                <span className="text-[9px] text-zinc-500 font-mono block mt-0.5">{m.fileSize || '1.2 MB'}</span>
+                                <h4 className="text-xs font-medium truncate max-w-[200px]">{m.fileName || 'document.pdf'}</h4>
+                                <span className="text-xs text-neutral-500 block mt-0.5">{m.fileSize || '1.2 MB'}</span>
                               </div>
                             </div>
                             <button
@@ -303,7 +303,7 @@ export default function AppModals() {
                                 triggerBeep(400, 0.05);
                                 setAudioFeedback(`Downloading document: ${m.fileName || 'file'}`);
                               }}
-                              className="p-1.5 rounded-lg hover:bg-neutral-800 text-sky-400"
+                              className="p-1.5 rounded-lg hover:bg-neutral-800 text-emerald-400"
                             >
                               <Download className="w-3.5 h-3.5" />
                             </button>
@@ -330,9 +330,9 @@ export default function AppModals() {
                             >
                               <Link className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
                               <div className="flex-1 min-w-0">
-                                <h4 className="text-xs font-bold text-emerald-400 truncate">{url}</h4>
-                                <p className="text-[10px] text-zinc-400 line-clamp-1 mt-0.5">{m.text}</p>
-                                <span className="text-[8px] text-zinc-500 font-mono block mt-1">
+                                <h4 className="text-xs font-medium text-emerald-400 truncate">{url}</h4>
+                                <p className="text-xs text-neutral-400 line-clamp-1 mt-0.5">{m.text}</p>
+                                <span className="text-xs text-neutral-500 block mt-1">
                                   {new Date(m.timestamp).toLocaleString()}
                                 </span>
                               </div>
@@ -349,15 +349,15 @@ export default function AppModals() {
                         {list.map((m) => (
                           <div key={m.id} className="p-3 bg-black/20 border border-neutral-700/10 rounded-xl flex items-center justify-between space-x-3">
                             <div className="flex items-center space-x-2">
-                              <Mic className="w-4 h-4 text-[#25D366]" />
-                              <span className="text-xs font-bold">Voice Note ({m.audioDurationSec || 0}s)</span>
+                              <Mic className="w-4 h-4 text-[#0F8A5F]" />
+                              <span className="text-xs font-medium">Voice Note ({m.audioDurationSec || 0}s)</span>
                             </div>
                             <button
                               onClick={() => {
                                 playVoiceNote(m, selectedNeighbor.name);
                                 triggerBeep(450, 0.05);
                               }}
-                              className="px-3 py-1 bg-[#25D366] text-neutral-900 font-bold rounded-lg text-[10px] hover:bg-emerald-500 active:scale-95 transition"
+                              className="px-3 py-1 bg-[#0F8A5F] text-neutral-900 font-medium rounded-lg text-xs hover:bg-emerald-500 active:scale-95 transition"
                             >
                               Play
                             </button>
@@ -388,7 +388,7 @@ export default function AppModals() {
               transition={{ type: "spring", damping: 25, stiffness: 280 }}
               onClick={(e) => e.stopPropagation()}
               className={`w-full max-w-sm rounded-t-3xl rounded-b-xl overflow-hidden p-5 shadow-2xl flex flex-col space-y-4 max-h-[85vh] overflow-y-auto ${
-                appTheme === 'dark' ? 'bg-[#1f2c34] text-neutral-100' : 'bg-white text-neutral-900 border border-neutral-100'
+                appTheme === 'dark' ? 'bg-[#1A1C1F] text-neutral-100' : 'bg-white text-neutral-900 border border-neutral-100'
               }`}
             >
               <div className="flex items-center justify-between pb-3 border-b border-neutral-700/20">
@@ -398,12 +398,12 @@ export default function AppModals() {
                   </div>
                   <div>
                     <h3 className="font-bold text-sm">{longPressedNeighborForMenu.name}</h3>
-                    <p className="text-xs text-zinc-400">@{longPressedNeighborForMenu.username || 'neighbor'}</p>
+                    <p className="text-xs text-neutral-400">@{longPressedNeighborForMenu.username || 'neighbor'}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setLongPressedNeighborForMenu(null)}
-                  className="p-1 rounded-full hover:bg-neutral-800/20 text-zinc-400"
+                  className="p-1 rounded-full hover:bg-neutral-800/20 text-neutral-400"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -418,7 +418,7 @@ export default function AppModals() {
                   }}
                   className="flex items-center space-x-3 w-full p-2.5 rounded-lg hover:bg-neutral-800/10 dark:hover:bg-neutral-800/30 text-left text-sm font-medium transition"
                 >
-                  <Pin className="w-4 h-4 text-amber-500 rotate-45" />
+                  <Pin className="w-4 h-4 text-[#0F8A5F] rotate-45" />
                   <span>{longPressedNeighborForMenu.pinned ? 'Unpin Chat' : 'Pin Chat'}</span>
                 </button>
 
@@ -444,12 +444,12 @@ export default function AppModals() {
                 >
                   {mutedNeighborIds.includes(longPressedNeighborForMenu.id) ? (
                     <>
-                      <Volume2 className="w-4 h-4 text-[#25D366]" />
+                      <Volume2 className="w-4 h-4 text-[#0F8A5F]" />
                       <span>Unmute Notifications</span>
                     </>
                   ) : (
                     <>
-                      <VolumeX className="w-4 h-4 text-zinc-500" />
+                      <VolumeX className="w-4 h-4 text-neutral-500" />
                       <span>Mute Notifications</span>
                     </>
                   )}
@@ -463,7 +463,7 @@ export default function AppModals() {
                   }}
                   className="flex items-center space-x-3 w-full p-2.5 rounded-lg hover:bg-neutral-800/10 dark:hover:bg-neutral-800/30 text-left text-sm font-medium transition"
                 >
-                  <Archive className="w-4 h-4 text-sky-500" />
+                  <Archive className="w-4 h-4 text-emerald-500" />
                   <span>{archivedNeighborIds.includes(longPressedNeighborForMenu.id) ? 'Unarchive Chat' : 'Archive Chat'}</span>
                 </button>
 
@@ -488,7 +488,7 @@ export default function AppModals() {
                   }}
                   className="flex items-center space-x-3 w-full p-2.5 rounded-lg hover:bg-neutral-800/10 dark:hover:bg-neutral-800/30 text-left text-sm font-medium transition"
                 >
-                  <User className="w-4 h-4 text-indigo-500" />
+                  <User className="w-4 h-4 text-emerald-500" />
                   <span>View Profile</span>
                 </button>
 
@@ -511,9 +511,9 @@ export default function AppModals() {
                     triggerBeep(300, 0.15);
                     setLongPressedNeighborForMenu(null);
                   }}
-                  className="flex items-center space-x-3 w-full p-2.5 rounded-lg hover:bg-neutral-800/10 dark:hover:bg-neutral-800/30 text-left text-sm font-medium text-orange-400 transition"
+                  className="flex items-center space-x-3 w-full p-2.5 rounded-lg hover:bg-neutral-800/10 dark:hover:bg-neutral-800/30 text-left text-sm font-medium text-amber-500 transition"
                 >
-                  <Info className="w-4 h-4 text-orange-400" />
+                  <Info className="w-4 h-4 text-neutral-400" />
                   <span>Report User</span>
                 </button>
               </div>
@@ -532,7 +532,7 @@ export default function AppModals() {
             {/* Modal Header */}
             <div className="flex justify-between items-center pb-3 border-b border-neutral-800 mb-3 text-white">
               <div className="flex items-center space-x-2">
-                <span className="text-amber-400 text-base">👻</span>
+                <span className="text-base">👻</span>
                 <span className="font-bold text-sm tracking-tight flex items-center">Add Close Friends</span>
               </div>
               <button 
@@ -543,7 +543,7 @@ export default function AppModals() {
               </button>
             </div>
 
-            <p className="text-[11px] text-neutral-400 mb-3 mt-1 leading-relaxed">
+            <p className="text-xs text-neutral-400 mb-3 mt-1 leading-relaxed">
               Mutually adding close neighbors puts them in your close circle, letting you enjoy media story playlist flows together!
             </p>
 
@@ -567,8 +567,8 @@ export default function AppModals() {
                           <span>{nb.avatarEmoji}</span>
                         </div>
                         <div className="min-w-0">
-                          <span className="text-xs font-bold text-white block truncate">{nb.name}</span>
-                          <span className="text-[9px] text-indigo-400 font-mono block truncate">
+                          <span className="text-xs font-medium text-white block truncate">{nb.name}</span>
+                          <span className="text-xs text-emerald-400 block truncate">
                             {nb.distanceMeters !== undefined ? `📍 Distance: ${nb.distanceMeters}m away` : '📍 Distance: unknown'}
                           </span>
                         </div>
@@ -576,7 +576,7 @@ export default function AppModals() {
 
                       {/* Add or Friend Status Badge */}
                       {isAlreadyFriend ? (
-                        <div className="flex items-center space-x-1 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 font-bold text-[9px] px-2.5 py-1 rounded-lg">
+                        <div className="flex items-center space-x-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-medium text-xs px-2.5 py-1 rounded-lg">
                           <span>Mutual Friends</span>
                         </div>
                       ) : sentFriendRequestIds.includes(nb.id) ? (
@@ -584,7 +584,7 @@ export default function AppModals() {
                           onClick={() => {
                             handleAddNewFriend(nb.id);
                           }}
-                          className="px-3 py-1.5 bg-zinc-850 hover:bg-zinc-800 text-zinc-300 font-bold text-[10px] rounded-lg shadow transition active:scale-95 cursor-pointer"
+                          className="px-3 py-1.5 bg-neutral-850 hover:bg-neutral-800 text-neutral-300 font-medium text-xs rounded-lg shadow transition active:scale-95 cursor-pointer"
                         >
                           <span>Request Sent</span>
                         </button>
@@ -593,7 +593,7 @@ export default function AppModals() {
                           onClick={() => {
                             handleAcceptFriendRequest(nb.id);
                           }}
-                          className="px-3 py-1.5 bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-[10px] rounded-lg shadow transition active:scale-95 cursor-pointer"
+                          className="px-3 py-1.5 bg-[#0F8A5F] hover:bg-[#0F8A5F] text-white font-medium text-xs rounded-lg shadow transition active:scale-95 cursor-pointer"
                         >
                           <span>Accept Request</span>
                         </button>
@@ -602,7 +602,7 @@ export default function AppModals() {
                           onClick={() => {
                             handleAddNewFriend(nb.id);
                           }}
-                          className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[10px] rounded-lg shadow transition active:scale-95 cursor-pointer"
+                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs rounded-lg shadow transition active:scale-95 cursor-pointer"
                         >
                           <span>+ Add Friend</span>
                         </button>
@@ -648,7 +648,7 @@ export default function AppModals() {
           {/* Player Header */}
           <div className="flex justify-between items-center px-4 py-3 bg-gradient-to-b from-black/80 to-transparent z-20">
             <div className="flex items-center space-x-2.5">
-              <div className={`w-9 h-9 rounded-full ${storyViewer === 'me' ? 'bg-indigo-600 border border-indigo-500' : storyViewer.avatarColor} flex items-center justify-center text-sm overflow-hidden`}>
+              <div className={`w-9 h-9 rounded-full ${storyViewer === 'me' ? 'bg-emerald-600 border border-emerald-500' : storyViewer.avatarColor} flex items-center justify-center text-sm overflow-hidden`}>
                 {storyViewer === 'me' ? (
                   currentUser?.photoURL ? (
                     <img src={currentUser.photoURL} alt="" className="w-full h-full object-cover" />
@@ -664,10 +664,10 @@ export default function AppModals() {
                 )}
               </div>
               <div>
-                <span className="font-bold text-xs block text-white">
+                <span className="font-medium text-xs block text-white">
                   {storyViewer === 'me' ? 'Your Status' : storyViewer.name}
                 </span>
-                <p className="text-[9px] text-zinc-300 font-mono">
+                <p className="text-xs text-neutral-300 ">
                   {playingStorySnaps[playingSnapIndex]?.timestamp || 'active update'}
                 </p>
               </div>
@@ -681,7 +681,7 @@ export default function AppModals() {
                     toggleMuteNeighborStories(storyViewer.id);
                     setStoryViewer(null);
                   }}
-                  className="px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider bg-black/40 border border-white/10 text-zinc-300 rounded-xl hover:bg-black/60 transition"
+                  className="px-2.5 py-1 text-xs font-medium uppercase tracking-wider bg-black/40 border border-white/10 text-neutral-300 rounded-xl hover:bg-black/60 transition"
                 >
                   {mutedStoryUserIds.includes(storyViewer.id) ? '🔊 Unmute' : '🔕 Mute'}
                 </button>
@@ -720,7 +720,7 @@ export default function AppModals() {
 
             {playingStorySnaps[playingSnapIndex] && (
               <div className="w-full max-w-[440px] aspect-[9/16] bg-black/40 border border-neutral-900 rounded-[2.5rem] overflow-hidden flex flex-col justify-between items-center relative shadow-2xl">
-                <div className="w-full h-full flex items-center justify-center bg-zinc-950">
+                <div className="w-full h-full flex items-center justify-center bg-neutral-950">
                   {playingStorySnaps[playingSnapIndex].type === 'video' ? (
                     <video
                       src={playingStorySnaps[playingSnapIndex].mediaUrl}
@@ -741,7 +741,7 @@ export default function AppModals() {
 
                 {/* Status Caption */}
                 {playingStorySnaps[playingSnapIndex].caption && (
-                  <div className="absolute bottom-6 left-4 right-4 bg-black/75 py-2.5 px-4 rounded-2xl text-center text-xs font-semibold leading-relaxed backdrop-blur-md shadow-lg border border-white/5 mx-2 text-zinc-100 z-20">
+                  <div className="absolute bottom-6 left-4 right-4 bg-black/75 py-2.5 px-4 rounded-2xl text-center text-xs font-semibold leading-relaxed backdrop-blur-md shadow-lg border border-white/5 mx-2 text-neutral-100 z-20">
                     {playingStorySnaps[playingSnapIndex].caption}
                   </div>
                 )}
@@ -762,13 +762,13 @@ export default function AppModals() {
                     setShowStoryViewerList(!showStoryViewerList);
                     triggerBeep(450, 0.05);
                   }}
-                  className="flex items-center justify-between w-full bg-neutral-900/80 border border-neutral-800 p-2.5 rounded-xl text-neutral-300 text-xs font-bold hover:text-white hover:bg-neutral-800/90 transition select-none"
+                  className="flex items-center justify-between w-full bg-neutral-900/80 border border-neutral-800 p-2.5 rounded-xl text-neutral-300 text-xs font-medium hover:text-white hover:bg-neutral-800/90 transition select-none"
                 >
                   <span className="flex items-center space-x-2">
                     <span>👁️</span>
                     <span>Viewer Count: {playingStorySnaps[playingSnapIndex]?.viewers?.length || 0} views</span>
                   </span>
-                  <span className="text-[10px] font-mono text-zinc-400">{showStoryViewerList ? '▲ Hide Lists' : '▼ Show Viewers & Reactions'}</span>
+                  <span className="text-xs text-neutral-400">{showStoryViewerList ? '▲ Hide Lists' : '▼ Show Viewers & Reactions'}</span>
                 </button>
 
                 {showStoryViewerList && (
@@ -777,15 +777,15 @@ export default function AppModals() {
                     className="p-3 bg-neutral-900 border border-neutral-800 rounded-xl space-y-2.5 max-h-[160px] overflow-y-auto scrollbar-thin animate-fade-in text-left cursor-default"
                   >
                     <div>
-                      <p className="text-[10px] uppercase font-bold text-zinc-400 border-b border-neutral-800 pb-1">Viewers List:</p>
+                      <p className="text-xs uppercase font-medium text-neutral-400 border-b border-neutral-800 pb-1">Viewers List:</p>
                       {(!playingStorySnaps[playingSnapIndex]?.viewers || playingStorySnaps[playingSnapIndex].viewers!.length === 0) ? (
-                        <p className="text-[10px] text-zinc-500 italic py-2">No views yet.</p>
+                        <p className="text-xs text-neutral-500 italic py-2">No views yet.</p>
                       ) : (
                         <div className="divide-y divide-neutral-900">
                           {playingStorySnaps[playingSnapIndex].viewers!.map((v, vIdx) => (
                             <div key={`viewer-${vIdx}-${v.userId}`} className="flex items-center justify-between py-1.5 text-xs">
-                              <span className="font-bold text-zinc-300">{v.name} (@{v.username})</span>
-                              <span className="text-[10px] text-zinc-500 font-mono">{v.timestamp}</span>
+                              <span className="font-bold text-neutral-300">{v.name} (@{v.username})</span>
+                              <span className="text-xs text-neutral-500 ">{v.timestamp}</span>
                             </div>
                           ))}
                         </div>
@@ -793,18 +793,18 @@ export default function AppModals() {
                     </div>
 
                     <div className="pt-2 border-t border-neutral-800">
-                      <p className="text-[10px] uppercase font-bold text-zinc-400 border-b border-neutral-800 pb-1">Status Interactions:</p>
+                      <p className="text-xs uppercase font-medium text-neutral-400 border-b border-neutral-800 pb-1">Status Interactions:</p>
                       
                       {/* Show emojis reactions onto this snap */}
                       <div className="mt-1.5 space-y-1.5">
-                        <span className="text-[9px] font-bold text-zinc-400 block">Emoji Reactions:</span>
+                        <span className="text-xs font-medium text-neutral-400 block">Emoji Reactions:</span>
                         {(!playingStorySnaps[playingSnapIndex]?.reactions || playingStorySnaps[playingSnapIndex].reactions!.length === 0) ? (
-                          <span className="text-[9px] text-zinc-500 italic">No reactions yet</span>
+                          <span className="text-xs text-neutral-500 italic">No reactions yet</span>
                         ) : (
                           <div className="flex flex-wrap gap-1">
                             {playingStorySnaps[playingSnapIndex].reactions!.map((r, rIdx) => (
-                              <span key={`react-view-${rIdx}`} className="text-[10px] bg-black/40 border border-neutral-800 px-2 py-1 rounded-full flex items-center space-x-1">
-                                <span className="text-zinc-400 font-bold">@{r.username}:</span>
+                              <span key={`react-view-${rIdx}`} className="text-xs bg-black/40 border border-neutral-800 px-2 py-1 rounded-full flex items-center space-x-1">
+                                <span className="text-neutral-400 font-bold">@{r.username}:</span>
                                 <span>{r.emoji}</span>
                               </span>
                             ))}
@@ -814,15 +814,15 @@ export default function AppModals() {
 
                       {/* Show replies received directly to this snap */}
                       <div className="mt-2.5 space-y-1.5">
-                        <span className="text-[9px] font-bold text-zinc-400 block">Replies Received:</span>
+                        <span className="text-xs font-medium text-neutral-400 block">Replies Received:</span>
                         {(!playingStorySnaps[playingSnapIndex]?.replies || playingStorySnaps[playingSnapIndex].replies!.length === 0) ? (
-                          <p className="text-[9px] text-zinc-500 italic">No direct replies yet</p>
+                          <p className="text-xs text-neutral-500 italic">No direct replies yet</p>
                         ) : (
                           <div className="space-y-1 bg-black/40 p-1.5 rounded-lg border border-neutral-800">
                             {playingStorySnaps[playingSnapIndex].replies!.map((rep, repIdx) => (
-                              <div key={`reply-view-${repIdx}`} className="text-[10px] py-1 border-b border-neutral-900 last:border-0 leading-normal">
-                                <span className="font-bold text-indigo-300">@{rep.username}</span>: <span className="text-zinc-200">{rep.text}</span>
-                                <span className="text-[8px] text-zinc-500 block text-right">{rep.timestamp}</span>
+                              <div key={`reply-view-${repIdx}`} className="text-xs py-1 border-b border-neutral-900 last:border-0 leading-normal">
+                                <span className="font-bold text-emerald-300">@{rep.username}</span>: <span className="text-neutral-200">{rep.text}</span>
+                                <span className="text-xs text-neutral-500 block text-right">{rep.timestamp}</span>
                               </div>
                             ))}
                           </div>
@@ -946,7 +946,7 @@ export default function AppModals() {
                       console.warn("Error sending story reply:", err);
                     }
                   }}
-                  className="flex items-center space-x-2 bg-neutral-900 border border-neutral-800 rounded-full px-3.5 py-1.5 focus-within:ring-1 focus-within:ring-indigo-500 max-w-sm mx-auto shadow-md"
+                  className="flex items-center space-x-2 bg-neutral-900 border border-neutral-800 rounded-full px-3.5 py-1.5 focus-within:ring-1 focus-within:ring-emerald-500 max-w-sm mx-auto shadow-md"
                 >
                   <input
                     type="text"
@@ -957,7 +957,7 @@ export default function AppModals() {
                   />
                   <button
                     type="submit"
-                    className="text-xs font-bold text-indigo-400 hover:text-indigo-300 disabled:text-neutral-600 transition"
+                    className="text-xs font-medium text-emerald-400 hover:text-emerald-300 disabled:text-neutral-600 transition"
                     disabled={!storyViewerReplies.trim()}
                   >
                     Reply
@@ -980,7 +980,7 @@ export default function AppModals() {
               <span className="text-xl">📲</span>
               <div>
                 <h3 className="text-sm font-bold tracking-tight text-white">Status Composer</h3>
-                <span className="text-[10px] text-zinc-400 font-mono">Create custom ephemeral story updates</span>
+                <span className="text-xs text-neutral-400 ">Create custom ephemeral story updates</span>
               </div>
             </div>
             <button
@@ -991,7 +991,7 @@ export default function AppModals() {
                 setStoryCompositionCustomList([]);
                 triggerBeep(350, 0.05);
               }}
-              className="text-zinc-400 hover:text-white bg-white/5 p-1.5 rounded-full"
+              className="text-neutral-400 hover:text-white bg-white/5 p-1.5 rounded-full"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1016,14 +1016,14 @@ export default function AppModals() {
                   className="w-full h-full object-contain pointer-events-none"
                 />
               )}
-              <div className="absolute top-3 right-3 bg-black/60 px-2 py-0.5 rounded text-[9px] font-bold text-zinc-300">
+              <div className="absolute top-3 right-3 bg-black/60 px-2 py-0.5 rounded text-xs font-medium text-neutral-300">
                 {storyUploadData.type.toUpperCase()} PREVIEW
               </div>
             </div>
 
             {/* Caption Text Input */}
             <div className="space-y-1.5 text-left">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 font-mono">
+              <label className="text-xs font-medium uppercase tracking-wider text-neutral-400 ">
                 ✏️ Caption Status:
               </label>
               <input
@@ -1031,13 +1031,13 @@ export default function AppModals() {
                 value={storyCompositionCaption}
                 onChange={(e) => setStoryCompositionCaption(e.target.value)}
                 placeholder="What's on your mind? Add caption o..."
-                className="w-full bg-neutral-900 border border-neutral-800 py-2 px-3 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full bg-neutral-900 border border-neutral-800 py-2 px-3 rounded-xl text-xs text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
             </div>
 
             {/* Privacy Select Config */}
             <div className="space-y-2 text-left">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 font-mono">
+              <label className="text-xs font-medium uppercase tracking-wider text-neutral-400 ">
                 🔒 Access & Privacy Controls:
               </label>
               
@@ -1056,12 +1056,12 @@ export default function AppModals() {
                     }}
                     className={`p-2.5 rounded-xl border text-center transition cursor-pointer select-none ${
                       storyCompositionPrivacy === pPlan.id 
-                        ? 'bg-indigo-650 text-white border-indigo-500 shadow-sm'
-                        : 'bg-neutral-900 border-neutral-800 text-zinc-400 hover:text-zinc-200'
+                        ? 'bg-emerald-650 text-white border-emerald-500 shadow-sm'
+                        : 'bg-neutral-900 border-neutral-800 text-neutral-400 hover:text-neutral-200'
                     }`}
                   >
-                    <span className="text-xs font-bold block">{pPlan.label}</span>
-                    <span className="text-[8px] opacity-75 mt-0.5 block leading-tight">{pPlan.desc}</span>
+                    <span className="text-xs font-medium block">{pPlan.label}</span>
+                    <span className="text-xs opacity-75 mt-0.5 block leading-tight">{pPlan.desc}</span>
                   </button>
                 ))}
               </div>
@@ -1069,10 +1069,10 @@ export default function AppModals() {
               {/* Custom list builder checklist */}
               {storyCompositionPrivacy === 'custom' && (
                 <div className="mt-3 p-3 bg-neutral-900 border border-neutral-800 rounded-2xl space-y-2 max-h-[140px] overflow-y-auto scrollbar-thin">
-                  <p className="text-[9px] font-extrabold uppercase text-zinc-500">Pick Specific Friends to Share With:</p>
+                  <p className="text-xs font-medium uppercase text-neutral-500">Pick Specific Friends to Share With:</p>
                   
                   {neighbors.filter(nb => !nb.isGroup && nb.id !== 'nb-myai').length === 0 ? (
-                    <p className="text-[10px] text-zinc-600 italic py-1">No other registered friends found</p>
+                    <p className="text-xs text-neutral-600 italic py-1">No other registered friends found</p>
                   ) : (
                     neighbors.filter(nb => !nb.isGroup && nb.id !== 'nb-myai').map(nb => {
                       const isChecked = storyCompositionCustomList.includes(nb.id);
@@ -1083,7 +1083,7 @@ export default function AppModals() {
                         >
                           <div className="flex items-center space-x-2">
                             <span className="text-xs">{nb.avatarEmoji || "👤"}</span>
-                            <span className="text-xs font-bold text-zinc-300">{nb.name}</span>
+                            <span className="text-xs font-medium text-neutral-300">{nb.name}</span>
                           </div>
                           <input
                             type="checkbox"
@@ -1096,7 +1096,7 @@ export default function AppModals() {
                                 setStoryCompositionCustomList(prev => [...prev, nb.id]);
                               }
                             }}
-                            className="rounded text-indigo-600 focus:ring-0 cursor-pointer"
+                            className="rounded text-emerald-600 focus:ring-0 cursor-pointer"
                           />
                         </label>
                       );
@@ -1117,14 +1117,14 @@ export default function AppModals() {
                 setStoryCompositionCustomList([]);
                 triggerBeep(300, 0.08);
               }}
-              className="flex-1 py-3 bg-neutral-900 hover:bg-neutral-850 text-zinc-300 hover:text-white border border-neutral-800 rounded-2xl text-xs font-bold transition active:scale-95 cursor-pointer"
+              className="flex-1 py-3 bg-neutral-900 hover:bg-neutral-850 text-neutral-300 hover:text-white border border-neutral-800 rounded-2xl text-xs font-medium transition active:scale-95 cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handlePublishStoryComposition}
               disabled={isPublishingStory || (storyCompositionPrivacy === 'custom' && storyCompositionCustomList.length === 0)}
-              className="flex-1 py-3 bg-indigo-650 hover:bg-indigo-500 disabled:bg-neutral-800 disabled:text-neutral-500 text-white rounded-2xl text-xs font-bold transition active:scale-95 cursor-pointer shadow-lg flex items-center justify-center space-x-2"
+              className="flex-1 py-3 bg-emerald-650 hover:bg-emerald-500 disabled:bg-neutral-800 disabled:text-neutral-500 text-white rounded-2xl text-xs font-medium transition active:scale-95 cursor-pointer shadow-lg flex items-center justify-center space-x-2"
             >
               {isPublishingStory ? (
                 <>

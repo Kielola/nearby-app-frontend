@@ -71,6 +71,8 @@ const programHook = read('src/features/referrals/hooks/useReferralProgram.ts');
 const hub = read('src/features/referrals/components/ReferralHub.tsx');
 const earningsPanel = read('src/features/referrals/components/EarningsPanel.tsx');
 const menuTab = read('src/app/components/MenuTab.tsx');
+// The referrals sub-view has its own file since MenuTab was split.
+const referralsView = code(read('src/app/components/menu/ReferralsView.tsx'));
 const appView = read('src/app/components/NearbyAppView.tsx');
 const appRoot = read('src/app/App.tsx');
 
@@ -367,7 +369,9 @@ check(
 
 check(
   'the rewards hub is reachable from settings',
-  /settingsSubView === 'referrals'/.test(menuTab) && /<ReferralHub/.test(menuTab),
+  /settingsSubView === 'referrals'/.test(referralsView) &&
+    /<ReferralHub/.test(referralsView) &&
+    /<ReferralsView \/>/.test(menuTab),
   'the hub exists but nothing can open it',
 );
 // The invite link is clicked by someone with no account, so capture has to run

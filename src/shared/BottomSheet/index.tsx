@@ -46,20 +46,20 @@ export function BottomSheet({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-            className={`relative w-full max-w-lg bg-white dark:bg-[#111214] border-t border-zinc-100 dark:border-zinc-800 rounded-t-[32px] p-6 shadow-2xl z-10 max-h-[90vh] overflow-y-auto ${className}`}
+            className={`relative w-full max-w-lg bg-white dark:bg-[#111315] border-t border-neutral-100 dark:border-neutral-800 rounded-t-[32px] p-6 shadow-2xl z-10 max-h-[90vh] overflow-y-auto ${className}`}
           >
             {/* Grabber Handle */}
-            <div className="w-12 h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full mx-auto mb-5" />
+            <div className="w-12 h-1.5 bg-neutral-200 dark:bg-neutral-800 rounded-full mx-auto mb-5" />
 
             {/* Header */}
             {title && (
-              <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 mb-4 font-sans tracking-tight">
+              <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100 mb-4 font-sans tracking-tight">
                 {title}
               </h3>
             )}
 
             {/* Content */}
-            <div className="font-sans text-sm text-zinc-600 dark:text-zinc-300">
+            <div className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
               {children}
             </div>
           </motion.div>

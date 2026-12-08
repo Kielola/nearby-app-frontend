@@ -63,12 +63,12 @@ export default function CameraOverlay() {
               
               {/* If real media camera stream is blocked/denied, present nice animated radar UI */}
               {(!videoRef.current || !videoRef.current.srcObject) && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-indigo-950/40 px-5 text-center">
-                  <div className="w-20 h-20 rounded-full border border-dashed border-indigo-400 flex items-center justify-center animate-spin mb-4">
-                    <Camera className="w-8 h-8 text-indigo-400" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-emerald-950/40 px-5 text-center">
+                  <div className="w-20 h-20 rounded-full border border-dashed border-emerald-400 flex items-center justify-center animate-spin mb-4">
+                    <Camera className="w-8 h-8 text-emerald-400" />
                   </div>
                   <h3 className="font-bold text-sm text-neutral-300">Synthesizing Camera Feed</h3>
-                  <p className="text-[11px] text-neutral-500 mt-1 max-w-xs leading-relaxed">
+                  <p className="text-xs text-neutral-500 mt-1 max-w-xs leading-relaxed">
                     Camera access denied or frames offline. Using AI frame generator. Try selecting filters below!
                   </p>
                 </div>
@@ -99,7 +99,7 @@ export default function CameraOverlay() {
                     }}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border ${
                       activeFilter === flat.id 
-                        ? 'bg-indigo-600 text-white border-transparent scale-105 shadow-md shadow-indigo-500/50' 
+                        ? 'bg-emerald-600 text-white border-transparent scale-105 shadow-md shadow-emerald-500/50' 
                         : 'bg-neutral-900/80 text-neutral-300 border-neutral-800'
                     }`}
                   >
@@ -112,7 +112,7 @@ export default function CameraOverlay() {
               <div className="absolute bottom-4 left-0 right-0 flex justify-center z-20">
                 <button
                   onClick={capturePhoto}
-                  className="w-18 h-18 rounded-full border-4 border-white bg-indigo-600/30 flex items-center justify-center p-1 cursor-pointer transition active:scale-95 shadow-lg shadow-indigo-500/30 hover:bg-indigo-600/50"
+                  className="w-18 h-18 rounded-full border-4 border-white bg-emerald-600/30 flex items-center justify-center p-1 cursor-pointer transition active:scale-95 shadow-lg shadow-emerald-500/30 hover:bg-emerald-600/50"
                 >
                   <div className="w-full h-full rounded-full bg-white" />
                 </button>
@@ -146,7 +146,7 @@ export default function CameraOverlay() {
                     value={photoCaption}
                     onChange={(e) => setPhotoCaption(e.target.value)}
                     placeholder="Add caption (e.g. Yaba Suya Vibe!)..."
-                    className="w-full bg-black/60 text-white placeholder-neutral-400 border border-neutral-700/60 py-2 px-4 rounded-full text-center text-sm shadow-md focus:outline-none focus:ring-1 focus:ring-indigo-500 backdrop-blur-sm"
+                    className="w-full bg-black/60 text-white placeholder-neutral-400 border border-neutral-700/60 py-2 px-4 rounded-full text-center text-sm shadow-md focus:outline-none focus:ring-1 focus:ring-emerald-500 backdrop-blur-sm"
                   />
                 </div>
               </div>
@@ -154,7 +154,7 @@ export default function CameraOverlay() {
               {/* Brush Color Picker Box */}
               <div className="bg-neutral-950 px-4 py-2 flex items-center justify-between border-t border-neutral-900 z-20">
                 <div className="flex items-center space-x-1.5">
-                  <Palette className="w-4 h-4 text-indigo-400" />
+                  <Palette className="w-4 h-4 text-emerald-400" />
                   <span className="text-xs text-neutral-400 font-semibold uppercase">Marker</span>
                 </div>
                 <div className="flex space-x-2">
@@ -183,22 +183,22 @@ export default function CameraOverlay() {
                     setPhotoCaption('');
                     triggerBeep(400, 0.1, 'triangle');
                   }}
-                  className="flex-1 bg-neutral-900 hover:bg-neutral-800 py-3.5 rounded-2xl text-xs font-bold font-sans tracking-wide text-center"
+                  className="flex-1 bg-neutral-900 hover:bg-neutral-800 py-3.5 rounded-2xl text-xs font-medium font-sans tracking-wide text-center"
                 >
                   RE-TAKE 📸
                 </button>
                 <button
                   onClick={postToMyStory}
-                  className="flex-1 bg-neutral-800 hover:bg-neutral-700 py-3.5 rounded-2xl text-xs font-bold text-center flex items-center justify-center space-x-1 border border-neutral-700"
+                  className="flex-1 bg-neutral-800 hover:bg-neutral-700 py-3.5 rounded-2xl text-xs font-medium text-center flex items-center justify-center space-x-1 border border-neutral-700"
                 >
-                  <Upload className="w-4 h-4 text-indigo-400" />
+                  <Upload className="w-4 h-4 text-emerald-400" />
                   <span>POST STORY</span>
                 </button>
                 
                 {selectedNeighbor ? (
                   <button
                     onClick={() => sendCapturedSnapDirectly(selectedNeighbor)}
-                    className="flex-1 bg-indigo-600 hover:bg-indigo-500 py-3.5 rounded-2xl text-xs font-bold text-center flex items-center justify-center space-x-1.5 shadow-lg shadow-indigo-600/40"
+                    className="flex-1 bg-emerald-600 hover:bg-emerald-500 py-3.5 rounded-2xl text-xs font-medium text-center flex items-center justify-center space-x-1.5 shadow-lg shadow-emerald-600/40"
                   >
                     <Send className="w-4 h-4" />
                     <span>SEND DIRECT</span>
@@ -210,7 +210,7 @@ export default function CameraOverlay() {
                         sendCapturedSnapDirectly(neighbors[0]);
                       }
                     }}
-                    className="flex-1 bg-indigo-600 hover:bg-indigo-500 py-3.5 rounded-2xl text-xs font-bold text-center flex items-center justify-center space-x-1"
+                    className="flex-1 bg-emerald-600 hover:bg-emerald-500 py-3.5 rounded-2xl text-xs font-medium text-center flex items-center justify-center space-x-1"
                   >
                     <Send className="w-4 h-4" />
                     <span>SEND TO {neighbors[0].name}</span>

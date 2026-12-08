@@ -28,7 +28,7 @@ export function useCameraState(deps: UseCameraStateDeps) {
     const [canvasDrawing, setCanvasDrawing] = useState<string | null>(null);
     const [photoCaption, setPhotoCaption] = useState<string>('');
     const [isDrawing, setIsDrawing] = useState<boolean>(false);
-    const [brushColor, setBrushColor] = useState<string>('#e11d48'); // raw rose-600
+    const [brushColor, setBrushColor] = useState<string>('#DC2626'); // raw rose-600
 
   return {
     activeFilter,

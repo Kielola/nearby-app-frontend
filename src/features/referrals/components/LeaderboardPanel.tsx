@@ -31,7 +31,7 @@ export default function LeaderboardPanel({
   const [period, setPeriod] = useState<'weekly' | 'biweekly' | 'monthly' | 'allTime'>('weekly');
 
   const card = `border rounded-[24px] p-5 shadow-sm space-y-4 ${
-    isDark ? 'bg-neutral-900/40 border-neutral-800' : 'bg-white border-stone-200/50'
+    isDark ? 'bg-neutral-900/40 border-neutral-800' : 'bg-white border-neutral-200/50'
   }`;
 
   if (!boards) {
@@ -52,12 +52,12 @@ export default function LeaderboardPanel({
           <button
             key={item.id}
             onClick={() => setPeriod(item.id)}
-            className={`shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold transition ${
+            className={`shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition ${
               period === item.id
-                ? 'bg-amber-500 text-white'
+                ? 'bg-[#0F8A5F] text-white'
                 : isDark
                   ? 'bg-neutral-900/60 text-neutral-400'
-                  : 'bg-stone-100 text-stone-500'
+                  : 'bg-neutral-100 text-neutral-500'
             }`}
           >
             {item.label}
@@ -68,14 +68,14 @@ export default function LeaderboardPanel({
       {prizes.length > 0 && (
         <div className={`${card} !py-4`}>
           <div className="flex items-center gap-2">
-            <Trophy className="w-4 h-4 text-amber-500" />
-            <span className="text-xs font-black">Prize pool</span>
+            <Trophy className="w-4 h-4 text-[#0F8A5F]" />
+            <span className="text-xs font-medium">Prize pool</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {prizes.map((prize, index) => (
               <span
                 key={index}
-                className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-500"
+                className="text-xs font-medium px-2.5 py-1 rounded-full bg-[#0F8A5F]/10 text-[#0F8A5F]"
               >
                 #{index + 1} · {formatNaira(prize)}
               </span>
@@ -87,39 +87,39 @@ export default function LeaderboardPanel({
       <div className={card}>
         {rows.length === 0 ? (
           <p className="text-xs text-neutral-400 py-2">
-            No verified referrals in this window yet. Be the first on the board.
+            No confirmed referrals in this window yet. Be the first on the board.
           </p>
         ) : (
           <div className="space-y-3">
             {rows.map((entry) => (
               <div key={`${entry.userId}-${entry.rank}`} className="flex items-center gap-3">
                 <span
-                  className={`w-7 h-7 shrink-0 rounded-xl flex items-center justify-center text-[11px] font-black ${
+                  className={`w-7 h-7 shrink-0 rounded-xl flex items-center justify-center text-xs font-medium ${
                     entry.rank === 1
-                      ? 'bg-amber-500 text-white'
+                      ? 'bg-[#0F8A5F] text-white'
                       : entry.rank <= 3
-                        ? 'bg-amber-500/15 text-amber-500'
+                        ? 'bg-[#0F8A5F]/15 text-[#0F8A5F]'
                         : isDark
                           ? 'bg-neutral-800 text-neutral-400'
-                          : 'bg-stone-100 text-stone-500'
+                          : 'bg-neutral-100 text-neutral-500'
                   }`}
                 >
                   {entry.rank}
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  <span className="text-[11px] font-bold flex items-center gap-1 truncate">
+                  <span className="text-xs font-medium flex items-center gap-1 truncate">
                     {entry.name}
-                    {entry.rank === 1 && <Crown className="w-3 h-3 text-amber-500 shrink-0" />}
+                    {entry.rank === 1 && <Crown className="w-3 h-3 text-[#0F8A5F] shrink-0" />}
                   </span>
-                  <span className="text-[10px] text-neutral-400 block truncate">
+                  <span className="text-xs text-neutral-400 block truncate">
                     {entry.verifiedInvites} verified invite{entry.verifiedInvites === 1 ? '' : 's'}
                     {entry.campus ? ` · ${entry.campus}` : ''}
                   </span>
                 </div>
 
                 {entry.prizeKobo > 0 && (
-                  <span className="text-[10px] font-black text-emerald-500 shrink-0">
+                  <span className="text-xs font-medium text-emerald-500 shrink-0">
                     {formatNaira(entry.prizeKobo)}
                   </span>
                 )}
@@ -129,7 +129,7 @@ export default function LeaderboardPanel({
         )}
       </div>
 
-      <p className="text-[10px] text-neutral-400 text-center leading-relaxed">
+      <p className="text-xs text-neutral-400 text-center leading-relaxed">
         Prizes are paid after each period closes, once results are final. Rankings update as
         referrals are verified.
       </p>

@@ -44,7 +44,7 @@ useEffect(() => {
       id: u.id,
       name: u.display_name || 'Anonymous User',
       username: (u.display_name || 'anon').toLowerCase().replace(/\s+/g, '_'),
-      avatarColor: 'bg-indigo-600 border border-indigo-700',
+      avatarColor: 'bg-emerald-600 border border-emerald-700',
       avatarEmoji: '🙋‍♂️',
       customProfilePhoto: u.avatar_url || undefined,
       distanceMeters,

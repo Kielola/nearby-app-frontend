@@ -25,7 +25,7 @@ export default function AreaChallengePanel({
   areaName?: string | null;
 }) {
   const card = `border rounded-[24px] p-5 shadow-sm ${
-    isDark ? 'bg-neutral-900/40 border-neutral-800' : 'bg-white border-stone-200/50'
+    isDark ? 'bg-neutral-900/40 border-neutral-800' : 'bg-white border-neutral-200/50'
   }`;
 
   const qualified = verifiedInvites >= AREA_CHALLENGE.minimumReferrals;
@@ -36,39 +36,39 @@ export default function AreaChallengePanel({
       {/* What it is */}
       <div className={card}>
         <div className="flex items-center gap-2 mb-3">
-          <div className="w-9 h-9 rounded-xl bg-amber-500/15 flex items-center justify-center">
-            <Trophy className="w-4 h-4 text-amber-500" />
+          <div className="w-9 h-9 rounded-xl bg-[#0F8A5F]/15 flex items-center justify-center">
+            <Trophy className="w-4 h-4 text-[#0F8A5F]" />
           </div>
           <div>
-            <h3 className="text-sm font-black">Area vs Area Challenge</h3>
-            <p className="text-[10px] text-neutral-400 font-medium">
+            <h3 className="text-sm font-bold">Area vs Area Challenge</h3>
+            <p className="text-xs text-neutral-400 font-medium">
               Every month · {AREA_CHALLENGE.cadence === 'monthly' ? 'resets on the 1st' : ''}
             </p>
           </div>
         </div>
 
-        <p className="text-[11.5px] leading-relaxed text-neutral-400">
+        <p className="text-xs leading-relaxed text-neutral-400">
           Areas compete against each other. At the end of the month, the area that brought in more
-          verified referrals than the area it was matched against wins that round.
+          confirmed referrals than the area it was matched against wins that round.
         </p>
       </div>
 
       {/* The prize */}
       <div className={card}>
-        <h3 className="text-xs font-black mb-3">What the winning area gets</h3>
+        <h3 className="text-xs font-medium mb-3">What the winning area gets</h3>
         <div className="space-y-3">
           <Row
-            icon={<Trophy className="w-3.5 h-3.5 text-amber-500" />}
+            icon={<Trophy className="w-3.5 h-3.5 text-[#0F8A5F]" />}
             label={`₦${AREA_CHALLENGE.prizeNaira.toLocaleString('en-NG')} each`}
             detail={`to the top ${AREA_CHALLENGE.winnersPerWinningArea} referrers in the winning area`}
           />
           <Row
             icon={<Users className="w-3.5 h-3.5 text-emerald-500" />}
-            label={`${AREA_CHALLENGE.minimumReferrals}+ verified referrals`}
+            label={`${AREA_CHALLENGE.minimumReferrals}+ confirmed referrals`}
             detail="the minimum to be in contention — below this you cannot win"
           />
           <Row
-            icon={<MapPin className="w-3.5 h-3.5 text-sky-500" />}
+            icon={<MapPin className="w-3.5 h-3.5 text-emerald-500" />}
             label="Your own area has to win"
             detail="if the area you are matched against brings in more, they take it"
           />
@@ -77,9 +77,9 @@ export default function AreaChallengePanel({
 
       {/* Where this user stands */}
       <div className={card}>
-        <h3 className="text-xs font-black mb-3">Where you stand</h3>
+        <h3 className="text-xs font-medium mb-3">Where you stand</h3>
 
-        <div className="flex items-center justify-between text-[11px] font-bold mb-2">
+        <div className="flex items-center justify-between text-xs font-medium mb-2">
           <span className="text-neutral-400">
             {areaName ? `Your area: ${areaName}` : 'Your area is not set'}
           </span>
@@ -97,14 +97,14 @@ export default function AreaChallengePanel({
           />
         </div>
 
-        <p className="text-[10px] text-neutral-400 leading-relaxed mt-3">
+        <p className="text-xs text-neutral-400 leading-relaxed mt-3">
           {qualified
             ? 'You have hit the minimum. From here it comes down to how many you bring in against the area you are matched with.'
-            : `${shortfall} more verified referral${shortfall === 1 ? '' : 's'} to reach the minimum of ${AREA_CHALLENGE.minimumReferrals}.`}
+            : `${shortfall} more confirmed referral${shortfall === 1 ? '' : 's'} to reach the minimum of ${AREA_CHALLENGE.minimumReferrals}.`}
         </p>
 
         {!areaName && (
-          <p className="text-[10px] text-amber-600 dark:text-amber-400 leading-relaxed mt-2">
+          <p className="text-xs text-amber-600 dark:text-amber-400 leading-relaxed mt-2">
             Set your area on your profile so your referrals count towards it.
           </p>
         )}
@@ -133,8 +133,8 @@ function Row({
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-[11.5px] font-bold leading-snug">{label}</p>
-        <p className="text-[10px] text-neutral-400 leading-relaxed">{detail}</p>
+        <p className="text-xs font-medium leading-snug">{label}</p>
+        <p className="text-xs text-neutral-400 leading-relaxed">{detail}</p>
       </div>
     </div>
   );

@@ -3,84 +3,148 @@
 
 @variant dark (.dark &);
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   NEARBY DESIGN SYSTEM v3.0 — "one of everything"
+
+   The old system had a token for every occasion and then nobody used them:
+   the app was styled with 99 hardcoded hex values plus five different grey
+   ramps (neutral, zinc, stone, gray, slate) and five competing accents
+   (emerald, indigo, sky, cyan, rose). That is why it read as busy.
+
+   The rules now:
+     · ONE accent  — brand green, ramped.
+     · ONE grey    — neutral, ramped. Neutral by default, never clinical.
+     · ONE scale   — type sizes come from Tailwind's default scale only.
+     · ONE radius  — 8 / 12 / 16 / 999. Nothing else.
+     · Status colours (red, amber, green) are for state, never decoration.
+
+   See nearby-review/UI_REWRITE_PLAN.md for the reasoning.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 @theme {
-  /* NEARBY DESIGN SYSTEM v2.0 - EXACT COLOR PALETTE */
-  --color-primary: #0F8A5F;
+  /* ── THE ACCENT ───────────────────────────────────────────────────────────
+     Every `emerald-*` utility in the app resolves to this ramp, so the brand
+     green and the Tailwind green can never drift apart again.            */
+  --color-emerald-50:  #E9F8F1;
+  --color-emerald-100: #DDF7EC;
+  --color-emerald-200: #B6EBD5;
+  --color-emerald-300: #7FD9B4;
+  --color-emerald-400: #40C08D;
+  --color-emerald-500: #17A473;
+  --color-emerald-600: #0F8A5F;   /* ← the brand  */
+  --color-emerald-700: #0C7A53;
+  --color-emerald-800: #0A6143;
+  --color-emerald-900: #084C36;
+  --color-emerald-950: #052A1E;
+
+  /* Semantic alias — what components should prefer. */
+  --color-primary:       #0F8A5F;
   --color-primary-hover: #0C7A53;
   --color-primary-light: #DDF7EC;
-  --color-secondary: #2563EB;
-  --color-accent: #FF7A59;
-  --color-success: #22C55E;
-  --color-warning: #F59E0B;
-  --color-danger: #EF4444;
 
-  /* Light Theme Neutrals */
-  --color-bg-light: #F7F8FA;
-  --color-card-light: #FFFFFF;
-  --color-divider-light: #ECECEC;
-  --color-text-primary: #161616;
-  --color-text-secondary: #6E6E73;
-  --color-text-tertiary: #9CA3AF;
-
-  /* Dark Theme Neutrals */
-  --color-bg-dark: #111315;
-  --color-card-dark: #1A1C1F;
-  --color-divider-dark: #2A2D31;
-  --color-text-dark: #FFFFFF;
-
-  /* Backward Compatibility Names mapping safely to v2.0 spec */
-  --color-midnight: #111315;
-  --color-charcoal: #1A1C1F;
+  /* Legacy aliases kept so no import silently loses a colour.
+     brand-blue used to be a second, competing accent (#2563EB) — including
+     the wordmark, which was a blue→cyan gradient on a green app. It is the
+     brand green now; blue is gone from the product.                      */
   --color-brand-green: #0F8A5F;
-  --color-brand-blue: #2563EB;
-  --color-success-green: #22C55E;
+  --color-brand-blue:  #0F8A5F;
+  --color-secondary:   #0F8A5F;
+  --color-midnight:    #111315;
+  --color-charcoal:    #1A1C1F;
 
-  /* Font Families */
+  /* ── STATUS — state only, never decoration ────────────────────────────── */
+  --color-success: #0F8A5F;
+  --color-warning: #B45309;
+  --color-danger:  #DC2626;
+
+  /* ── THE GREY RAMP ───────────────────────────────────────────────────── */
+  --color-bg-light:      #F7F8FA;
+  --color-card-light:    #FFFFFF;
+  --color-divider-light: #E7E8EA;
+  --color-text-primary:  #161616;
+  --color-text-secondary: #6E6E73;
+  --color-text-tertiary:  #9CA3AF;
+
+  --color-bg-dark:      #111315;
+  --color-card-dark:    #1A1C1F;
+  --color-divider-dark: #2A2D31;
+  --color-text-dark:    #FFFFFF;
+
+  /* ── TYPE ─────────────────────────────────────────────────────────────────
+     One family. Four weights. Mono is not a UI font — it survives only for
+     the invite code, where a monospace numeral is genuinely useful.      */
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: "Inter", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* Soft Apple-Like Shadows (ambient spreads, never harsh black) */
-  --shadow-soft-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-soft-md: 0 8px 24px rgba(0, 0, 0, 0.06);
-  --shadow-soft-lg: 0 16px 40px rgba(0, 0, 0, 0.08);
+  /* ── ELEVATION — one shadow per depth, ambient not black ─────────────── */
+  --shadow-soft-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-soft-md: 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-soft-lg: 0 12px 32px rgba(0, 0, 0, 0.10);
 }
 
-/* GLOBAL SCROLLBAR REMOVAL & SMOOTH SCROLLING */
+/* ── BASE ──────────────────────────────────────────────────────────────── */
 html {
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
+  -webkit-text-size-adjust: 100%;
 }
+
+body {
+  font-family: var(--font-sans);
+  /* Numbers that sit next to each other (counts, distances, prices) should
+     not jitter as they change. */
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbars stay hidden — the app is a full-bleed surface, not a document. */
 * {
-  scrollbar-width: none !important; /* Firefox */
-  -ms-overflow-style: none !important; /* IE and Edge */
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 ::-webkit-scrollbar {
-  display: none !important; /* Chrome, Safari, Opera */
+  display: none !important;
   width: 0 !important;
   height: 0 !important;
 }
 
-/* HIGH-ACCURACY MAP OVERLAYS */
-.dark-map-style .leaflet-tile-container {
-  /* Using native dark tiles instead of buggy css invert filters */
-}
+/* ── MAP ───────────────────────────────────────────────────────────────── */
 .leaflet-container {
   outline: none !important;
 }
 
-/* SHIMMER ANIMATION FOR LOADING SKELETONS */
+/* Leaflet's zoom control is a white box with black glyphs, which is the one
+   light-mode artefact left sitting on the dark map — bottom right, next to a
+   column of dark circular buttons. It follows the neutral ramp now, and the
+   corners match the app's radius family instead of Leaflet's default. */
+.leaflet-control-zoom a,
+.leaflet-bar a {
+  border-radius: 8px;
+}
+
+.dark .leaflet-control-zoom a,
+.dark .leaflet-bar a {
+  background: #1A1C1F;
+  color: #EDEDF0;
+  border-bottom-color: #2A2D31;
+}
+
+.dark .leaflet-control-zoom a:hover,
+.dark .leaflet-bar a:hover {
+  background: #2A2D31;
+  color: #FFFFFF;
+}
+
+/* ── LOADING ───────────────────────────────────────────────────────────── */
 @keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
 .animate-shimmer {
-  background: linear-gradient(90deg, #f0f0f2 25%, #f7f8fa 50%, #f0f0f2 75%);
+  background: linear-gradient(90deg, #F0F0F2 25%, #F7F8FA 50%, #F0F0F2 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite ease-in-out;
 }
@@ -91,13 +155,22 @@ html {
   animation: shimmer 1.5s infinite ease-in-out;
 }
 
-/* BASE SKELETON PLACEHOLDERS */
 .skeleton-pulse {
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* MICRO-TRANSITIONS */
+/* ── MOTION — 150ms in, 220ms out. Nothing bounces. ───────────────────── */
 .transition-premium {
   transition: all 180ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

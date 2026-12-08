@@ -67,6 +67,11 @@ export default defineConfig(({command, mode}) => {
       },
     },
     server: {
+      // The screenshot harness is served from a hosted preview domain, not
+      // localhost. Vite rejects unknown Host headers by default (it is a
+      // DNS-rebinding guard). This only affects `vite dev` — the production
+      // build is a static bundle and never consults this.
+      allowedHosts: true,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

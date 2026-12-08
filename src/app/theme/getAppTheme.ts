@@ -72,7 +72,7 @@ export function getAppTheme(appTheme: AppThemeName): AppTheme {
     textTitle: 'text-[#FFFFFF] font-display font-bold tracking-tight',
     textMain: 'text-[#FFFFFF] font-sans',
     textMuted: 'text-[#9CA3AF] font-sans',
-    textHighlight: 'text-[#2563EB] font-bold',
+    textHighlight: 'text-[#0F8A5F] font-bold',
     textAccent: 'text-[#0F8A5F]',
     textAccentMuted: 'text-[#0F8A5F]/80',
     
@@ -108,7 +108,7 @@ export function getAppTheme(appTheme: AppThemeName): AppTheme {
     textTitle: 'text-[#161616] font-display font-bold tracking-tight',
     textMain: 'text-[#161616] font-sans',
     textMuted: 'text-[#6E6E73] font-sans',
-    textHighlight: 'text-[#2563EB] font-bold',
+    textHighlight: 'text-[#0F8A5F] font-bold',
     textAccent: 'text-[#0F8A5F]',
     textAccentMuted: 'text-[#0F8A5F]/80',
     

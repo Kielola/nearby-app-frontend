@@ -348,7 +348,9 @@ function check(name: string, pass: boolean, detail = '') {
   );
   check(
     'the row is labelled with the threshold it belongs to',
-    /at \{milestone\.invitesRequired\} verified referrals/.test(panel),
+    // 'confirmed', not 'verified': inside this app 'verified' already means
+    // email verification, and the two were being read as the same thing.
+    /at \{milestone\.invitesRequired\} confirmed referrals/.test(panel),
   );
   check(
     'the row still says what that one step adds',

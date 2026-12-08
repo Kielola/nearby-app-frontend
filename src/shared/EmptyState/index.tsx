@@ -15,12 +15,12 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center text-center p-8 max-w-sm mx-auto font-sans">
-      {icon && <div className="text-zinc-300 dark:text-zinc-700 mb-4">{icon}</div>}
-      <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 mb-1">
+      {icon && <div className="text-neutral-300 dark:text-neutral-700 mb-4">{icon}</div>}
+      <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 mb-1">
         {title}
       </h3>
       {description && (
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-5">
+        <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-5">
           {description}
         </p>
       )}

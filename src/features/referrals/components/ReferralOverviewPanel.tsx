@@ -63,7 +63,7 @@ export default function ReferralOverviewPanel({
   };
 
   const card = `border rounded-[24px] p-5 shadow-sm space-y-4 ${
-    isDark ? 'bg-neutral-900/40 border-neutral-800' : 'bg-white border-stone-200/50'
+    isDark ? 'bg-neutral-900/40 border-neutral-800' : 'bg-white border-neutral-200/50'
   }`;
 
   return (
@@ -71,14 +71,14 @@ export default function ReferralOverviewPanel({
       {/* The code itself, front and centre. */}
       <div className={card}>
         <div className="space-y-1">
-          <span className="text-[10px] font-black uppercase tracking-wider text-neutral-400">
+          <span className="text-xs font-medium uppercase tracking-wider text-neutral-400">
             Your referral code
           </span>
           <div className="flex items-center gap-2">
-            <span className="text-2xl font-black tracking-[0.15em]">{profile.referralCode}</span>
+            <span className="text-2xl font-bold tracking-[0.15em]">{profile.referralCode}</span>
             <button
               onClick={() => void copy(profile.referralCode, 'code')}
-              className="p-2 rounded-xl bg-amber-500/10 text-amber-500"
+              className="p-2 rounded-xl bg-[#0F8A5F]/10 text-[#0F8A5F]"
               aria-label="Copy referral code"
             >
               {copied === 'code' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -88,13 +88,13 @@ export default function ReferralOverviewPanel({
 
         <button
           onClick={() => void share()}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-amber-500 text-white text-xs font-black active:scale-[0.99] transition"
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-[#0F8A5F] text-white text-xs font-medium active:scale-[0.99] transition"
         >
           {copied === 'link' ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
           Share your invite link
         </button>
 
-        <div className="flex items-center justify-between text-[10px] text-neutral-400">
+        <div className="flex items-center justify-between text-xs text-neutral-400">
           <span className="truncate">{profile.referralLink}</span>
           <button onClick={() => void copy(profile.referralLink, 'link')} className="font-bold shrink-0 ml-2">
             {copied === 'link' ? 'Copied' : 'Copy link'}
@@ -106,10 +106,10 @@ export default function ReferralOverviewPanel({
       {analytics && (
         <div className={card}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black">Your funnel</span>
+            <span className="text-xs font-medium">Your funnel</span>
             <button
               onClick={() => void onRefresh()}
-              className="text-[10px] font-bold text-neutral-400"
+              className="text-xs font-medium text-neutral-400"
             >
               Refresh
             </button>
@@ -122,14 +122,14 @@ export default function ReferralOverviewPanel({
               { label: 'Rate', value: `${analytics.conversionRate}%` },
             ].map((item) => (
               <div key={item.label} className="rounded-2xl bg-neutral-500/5 px-2 py-2.5">
-                <span className="text-[9px] text-neutral-400 font-bold uppercase tracking-wide block">
+                <span className="text-xs text-neutral-400 font-medium uppercase tracking-wide block">
                   {item.label}
                 </span>
-                <span className="text-sm font-black block mt-0.5">{item.value}</span>
+                <span className="text-sm font-bold block mt-0.5">{item.value}</span>
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-neutral-400 leading-relaxed">
+          <p className="text-xs text-neutral-400 leading-relaxed">
             A referral counts once the person you invited accepts the terms and completes their
             profile — not the moment they sign up. That keeps fake accounts from paying out.
           </p>
@@ -139,16 +139,16 @@ export default function ReferralOverviewPanel({
       {/* Badges earned. */}
       {profile.badges.length > 0 && (
         <div className={card}>
-          <span className="text-xs font-black block">Your badges</span>
+          <span className="text-xs font-medium block">Your badges</span>
           <div className="space-y-2">
             {profile.badges.map((badge) => (
               <div key={badge.id} className="flex items-start gap-3">
-                <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-400">
+                <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">
                   <span className="text-xs">★</span>
                 </div>
                 <div>
-                  <span className="text-[11px] font-bold block">{badge.name}</span>
-                  <span className="text-[10px] text-neutral-400 block">{badge.description}</span>
+                  <span className="text-xs font-medium block">{badge.name}</span>
+                  <span className="text-xs text-neutral-400 block">{badge.description}</span>
                 </div>
               </div>
             ))}
@@ -160,8 +160,8 @@ export default function ReferralOverviewPanel({
       <div className={card}>
         <div className="flex items-center gap-2">
           <Users className="w-4 h-4 text-neutral-400" />
-          <span className="text-xs font-black">People you invited</span>
-          <span className="text-[10px] text-neutral-400 ml-auto">{referrals.length}</span>
+          <span className="text-xs font-medium">People you invited</span>
+          <span className="text-xs text-neutral-400 ml-auto">{referrals.length}</span>
         </div>
 
         {referrals.length === 0 ? (
@@ -174,10 +174,10 @@ export default function ReferralOverviewPanel({
             {referrals.slice(0, 25).map((row) => (
               <div key={row.id} className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <span className="text-[11px] font-bold block truncate">
+                  <span className="text-xs font-medium block truncate">
                     {row.referredUserName}
                   </span>
-                  <span className="text-[10px] text-neutral-400 block truncate">
+                  <span className="text-xs text-neutral-400 block truncate">
                     {row.step}
                     {row.retentionRatePercent > 0 ? ` · ${row.retentionRatePercent}% active` : ''}
                   </span>
@@ -190,7 +190,7 @@ export default function ReferralOverviewPanel({
       </div>
 
       {profile.lifetimeEarnedKobo > 0 && (
-        <p className="text-[10px] text-neutral-400 text-center">
+        <p className="text-xs text-neutral-400 text-center">
           Lifetime earned: {formatNaira(profile.lifetimeEarnedKobo)}
         </p>
       )}
@@ -202,7 +202,7 @@ function StatusPill({ status }: { status: ReferralRow['status'] }) {
   const styles: Record<ReferralRow['status'], string> = {
     verified: 'bg-emerald-500/10 text-emerald-500',
     pending: 'bg-amber-500/10 text-amber-500',
-    fraudulent: 'bg-rose-500/10 text-rose-500',
+    fraudulent: 'bg-red-500/10 text-red-500',
   };
   const labels: Record<ReferralRow['status'], string> = {
     verified: 'Verified',
@@ -210,7 +210,7 @@ function StatusPill({ status }: { status: ReferralRow['status'] }) {
     fraudulent: 'Rejected',
   };
   return (
-    <span className={`text-[9px] font-black uppercase tracking-wide px-2 py-1 rounded-full shrink-0 ${styles[status]}`}>
+    <span className={`text-xs font-medium uppercase tracking-wide px-2 py-1 rounded-full shrink-0 ${styles[status]}`}>
       {labels[status]}
     </span>
   );

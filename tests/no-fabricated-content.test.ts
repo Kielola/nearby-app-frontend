@@ -154,6 +154,10 @@ for (const { path, body } of sources) {
 // ── 5. The honest empty state must exist AND be reachable ───────────────────
 
 const exploreRaw = read('src/features/explore/components/ExploreTab.tsx');
+// The places fetcher has its own hook file since ExploreTab was split.
+const placesHookRaw = read('src/features/explore/hooks/useLiveMeetupPlaces.ts');
+// The venue card has its own file since ExploreTab was split.
+const placesRaw = read('src/features/explore/components/sections/PopularPlacesSection.tsx');
 
 check(
   'places can report why the list is empty',
@@ -163,14 +167,14 @@ check(
 
 check(
   'the empty reason is actually rendered',
-  /placesUnavailableReason\s*&&/.test(code(exploreRaw)) &&
-    /\{placesUnavailableReason\}/.test(exploreRaw),
+  /placesUnavailableReason\s*&&/.test(code(placesRaw)) &&
+    /\{placesUnavailableReason\}/.test(placesRaw),
   'a reason that is computed but never displayed is the bug that started all of this',
 );
 
 check(
   'the empty state states the no-fabrication policy',
-  /only list real, publicly accessible venues/i.test(exploreRaw),
+  /only list real, publicly accessible venues/i.test(placesRaw),
   'users should be told why the list is empty, not just that it is',
 );
 
@@ -219,17 +223,17 @@ for (const { path, body } of sources) {
 
 check(
   'the rating badge is guarded against a missing rating',
-  /typeof spot\.rating === 'number'/.test(code(exploreRaw)),
+  /typeof spot\.rating === 'number'/.test(code(placesRaw)),
   'strictNullChecks is off, so spot.rating.toFixed() on null crashes the card at runtime',
 );
 check(
   'an unknown opening status is shown as unknown',
-  /Hours unknown/.test(exploreRaw) && /spot\.openNow === 'Closed'/.test(code(exploreRaw)),
+  /Hours unknown/.test(placesRaw) && /spot\.openNow === 'Closed'/.test(code(placesRaw)),
   'the card implies the venue is open when its hours are not known',
 );
 check(
   'a missing photo falls back to a placeholder, not another venue\'s picture',
-  /spot\.img \?/.test(code(exploreRaw)),
+  /spot\.img \?/.test(code(placesRaw)),
   'venues without photos get a stock image of somewhere else',
 );
 check(
@@ -256,7 +260,7 @@ check(
 // ever assigned from the places API or the Firestore cache of real results.
 
 {
-  const body = code(exploreRaw);
+  const body = code(placesHookRaw);
   // Capture to end-of-statement rather than the first ')': `noPlacesAvailable()`
   // contains an inner paren, so a naive `[^)]*` yields "noPlacesAvailable(" and
   // the comparison below fails on a false alarm.
@@ -267,7 +271,9 @@ check(
 
   check(
     'meetup spots are only ever set from a real source',
-    assignments.length > 0 && assignments.every((a) => allowed.includes(a)),
+    assignments.length > 0 &&
+      assignments.every((a) => allowed.includes(a)) &&
+      /useLiveMeetupPlaces\(/.test(code(exploreRaw)),
     `unexpected assignment source(s): ${assignments.filter((a) => !allowed.includes(a)).join(', ')}`,
   );
 }

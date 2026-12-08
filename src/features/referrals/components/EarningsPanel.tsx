@@ -31,7 +31,7 @@ export default function EarningsPanel({
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
 
   const card = `border rounded-[24px] p-5 shadow-sm space-y-4 ${
-    isDark ? 'bg-neutral-900/40 border-neutral-800' : 'bg-white border-stone-200/50'
+    isDark ? 'bg-neutral-900/40 border-neutral-800' : 'bg-white border-neutral-200/50'
   }`;
 
   const submit = async () => {
@@ -70,9 +70,9 @@ export default function EarningsPanel({
 
   const statusStyles: Record<Payout['status'], string> = {
     pending_review: 'bg-amber-500/10 text-amber-500',
-    approved: 'bg-sky-500/10 text-sky-500',
+    approved: 'bg-emerald-500/10 text-emerald-500',
     paid: 'bg-emerald-500/10 text-emerald-500',
-    rejected: 'bg-rose-500/10 text-rose-500',
+    rejected: 'bg-red-500/10 text-red-500',
   };
 
   const statusLabels: Record<Payout['status'], string> = {
@@ -86,8 +86,8 @@ export default function EarningsPanel({
     <div className="space-y-4">
       {message && (
         <div
-          className={`rounded-2xl px-4 py-3 text-xs font-bold ${
-            message.ok ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'
+          className={`rounded-2xl px-4 py-3 text-xs font-medium ${
+            message.ok ? 'bg-emerald-500/10 text-emerald-500' : 'bg-red-500/10 text-red-500'
           }`}
         >
           {message.text}
@@ -97,12 +97,12 @@ export default function EarningsPanel({
       <div className={card}>
         <div className="flex items-center gap-2">
           <Wallet className="w-4 h-4 text-emerald-500" />
-          <span className="text-xs font-black">Available balance</span>
+          <span className="text-xs font-medium">Available balance</span>
         </div>
 
         <div>
-          <span className="text-3xl font-black block">{formatNaira(balance?.balanceKobo ?? 0)}</span>
-          <span className="text-[10px] text-neutral-400 block mt-0.5">
+          <span className="text-3xl font-bold block">{formatNaira(balance?.balanceKobo ?? 0)}</span>
+          <span className="text-xs text-neutral-400 block mt-0.5">
             Lifetime earned {formatNaira(balance?.lifetimeEarnedKobo ?? 0)}
           </span>
         </div>
@@ -111,7 +111,7 @@ export default function EarningsPanel({
           <button
             disabled={!balance?.canWithdraw}
             onClick={() => setShowForm(true)}
-            className={`w-full py-3 rounded-2xl text-xs font-black transition ${
+            className={`w-full py-3 rounded-2xl text-xs font-medium transition ${
               balance?.canWithdraw
                 ? 'bg-emerald-600 text-white active:scale-[0.99]'
                 : 'bg-neutral-500/10 text-neutral-400 cursor-not-allowed'
@@ -137,8 +137,8 @@ export default function EarningsPanel({
             <div className="flex gap-2 pt-1">
               <button
                 onClick={() => setShowForm(false)}
-                className={`flex-1 py-3 rounded-2xl text-xs font-black ${
-                  isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-stone-100 text-stone-600'
+                className={`flex-1 py-3 rounded-2xl text-xs font-medium ${
+                  isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-neutral-100 text-neutral-600'
                 }`}
               >
                 Cancel
@@ -146,7 +146,7 @@ export default function EarningsPanel({
               <button
                 disabled={busy || !bankName.trim() || accountNumber.trim().length < 8 || !accountName.trim()}
                 onClick={() => void submit()}
-                className={`flex-[2] py-3 rounded-2xl text-xs font-black text-white ${
+                className={`flex-[2] py-3 rounded-2xl text-xs font-medium text-white ${
                   busy || !bankName.trim() || accountNumber.trim().length < 8 || !accountName.trim()
                     ? 'bg-neutral-500/30 cursor-not-allowed'
                     : 'bg-emerald-600 active:scale-[0.99]'
@@ -156,7 +156,7 @@ export default function EarningsPanel({
               </button>
             </div>
 
-            <p className="text-[10px] text-neutral-400 leading-relaxed">
+            <p className="text-xs text-neutral-400 leading-relaxed">
               Withdrawals are reviewed by the team before transfer, and the amount is held from your
               balance as soon as you request it — so it cannot be requested twice.
             </p>
@@ -168,26 +168,26 @@ export default function EarningsPanel({
         <div className={card}>
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-neutral-400" />
-            <span className="text-xs font-black">Withdrawal history</span>
+            <span className="text-xs font-medium">Withdrawal history</span>
           </div>
           <div className="space-y-3">
             {payouts.map((payout) => (
               <div key={payout.id} className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="text-[11px] font-bold block">
+                  <span className="text-xs font-medium block">
                     {formatNaira(payout.amountKobo)}
                   </span>
-                  <span className="text-[10px] text-neutral-400 block truncate">
+                  <span className="text-xs text-neutral-400 block truncate">
                     {payout.bankName} · {new Date(payout.requestedAt).toLocaleDateString('en-NG')}
                   </span>
                   {payout.status === 'rejected' && payout.rejectionReason && (
-                    <span className="text-[10px] text-rose-500 block">
+                    <span className="text-xs text-red-500 block">
                       {payout.rejectionReason}
                     </span>
                   )}
                 </div>
                 <span
-                  className={`text-[9px] font-black uppercase tracking-wide px-2 py-1 rounded-full shrink-0 ${statusStyles[payout.status]}`}
+                  className={`text-xs font-medium uppercase tracking-wide px-2 py-1 rounded-full shrink-0 ${statusStyles[payout.status]}`}
                 >
                   {statusLabels[payout.status]}
                 </span>
@@ -198,7 +198,7 @@ export default function EarningsPanel({
       )}
 
       <div className={card}>
-        <span className="text-xs font-black">Earnings history</span>
+        <span className="text-xs font-medium">Earnings history</span>
         {history.length === 0 ? (
           <p className="text-xs text-neutral-400 py-2">
             Nothing yet. Rewards appear here the moment they are credited.
@@ -208,10 +208,10 @@ export default function EarningsPanel({
             {history.map((entry) => (
               <div key={entry.id} className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="text-[11px] font-bold block truncate">
+                  <span className="text-xs font-medium block truncate">
                     {entry.description ?? entry.reason.replace(/_/g, ' ')}
                   </span>
-                  <span className="text-[10px] text-neutral-400 block">
+                  <span className="text-xs text-neutral-400 block">
                     {new Date(entry.createdAt).toLocaleDateString('en-NG', {
                       day: 'numeric',
                       month: 'short',
@@ -220,8 +220,8 @@ export default function EarningsPanel({
                   </span>
                 </div>
                 <span
-                  className={`text-[11px] font-black shrink-0 ${
-                    entry.isCredit ? 'text-emerald-500' : 'text-rose-500'
+                  className={`text-xs font-medium shrink-0 ${
+                    entry.isCredit ? 'text-emerald-500' : 'text-red-500'
                   }`}
                 >
                   {entry.isCredit ? '+' : '−'}
@@ -253,7 +253,7 @@ function Field({
 }) {
   return (
     <label className="block space-y-1">
-      <span className="text-[10px] font-bold uppercase tracking-wide text-neutral-400">{label}</span>
+      <span className="text-xs font-medium uppercase tracking-wide text-neutral-400">{label}</span>
       <input
         value={value}
         inputMode={inputMode}
@@ -262,7 +262,7 @@ function Field({
         className={`w-full px-3 py-2.5 rounded-xl text-xs font-medium outline-none border ${
           isDark
             ? 'bg-neutral-950/50 border-neutral-800 text-neutral-100 placeholder:text-neutral-600'
-            : 'bg-stone-50 border-stone-200 text-neutral-900 placeholder:text-stone-400'
+            : 'bg-neutral-50 border-neutral-200 text-neutral-900 placeholder:text-neutral-400'
         }`}
       />
     </label>

@@ -52,6 +52,7 @@ import { useChatManagement } from '../../features/chat/hooks/useChatManagement.t
 import { useSocialActions } from '../../features/friends/hooks/useSocialActions.ts';
 import { useMediaUploads } from '../../features/media/hooks/useMediaUploads.ts';
 import { playNotificationSound as playNotificationSoundImpl, playSynthesizedVoiceNote as playSynthesizedVoiceNoteImpl, triggerBeep as triggerBeepImpl } from '../../features/audio/audioEngine';
+import { toLatLng } from '../../features/maps/coords';
 import { UNKNOWN_LOCATION, NEIGHBORHOODS, INITIAL_NEIGHBORS, INITIAL_MESSAGES, LocationPreset, INITIAL_NOTES, UserNote } from '../../mockData';
 import { auth, db, doc, setDoc, collection, query, onSnapshot, where, getDocFromServer } from '../../firebase';
 import { meetupsApi } from '../../lib/api';
@@ -197,7 +198,7 @@ export function useNearbyController() {
     showArchivedOnly,
     showOnboarding,
   } = useUiFlagsDomain;
-  const [activeTab, setActiveTab] = useState<'radar' | 'chat' | 'status' | 'menu' | 'explore'>('chat');
+  const [activeTab, setActiveTab] = useState<'radar' | 'chat' | 'status' | 'menu' | 'explore' | 'groups' | 'market'>('chat');
 
   const [selectedPreset, setSelectedPreset] = useState<LocationPreset>(() => {
     try {
@@ -206,7 +207,13 @@ export function useNearbyController() {
         // Only trust a stored preset that was actually derived from a GPS fix.
         // A placeholder is discarded rather than shown as the user's location.
         const parsed = JSON.parse(saved);
-        if (parsed && !parsed.isPlaceholder) return parsed;
+        // A preset without a usable coordinate pair is worse than no preset:
+        // it is fed straight to the map as its centre, and google.maps throws
+        // before the Radar screen can paint.
+        if (parsed && !parsed.isPlaceholder && toLatLng(parsed.coords)) {
+          return { ...parsed, coords: toLatLng(parsed.coords)! };
+        }
+        if (parsed) localStorage.removeItem('nearby_selected_preset');
       }
     } catch (_) {}
     // NOT NEIGHBORHOODS[0]. That entry is "Ogo-Oluwa, Osogbo" — 200 km from
@@ -1759,38 +1766,9 @@ const persistProfileToBackend = async (patch: Record<string, unknown>) => {
   // -----------------------------------------
   // Unified Theme Classes Map & GB Customization Helpers
   // -----------------------------------------
-  const getAccentBg = (col: string) => {
-    switch(col) {
-      case 'emerald': return 'bg-emerald-600 hover:bg-emerald-500';
-      case 'blue': return 'bg-blue-600 hover:bg-blue-500';
-      case 'rose': return 'bg-rose-600 hover:bg-rose-500';
-      case 'amber': return 'bg-amber-500 hover:bg-amber-400';
-      case 'purple': return 'bg-purple-600 hover:bg-purple-500';
-      default: return 'bg-indigo-600 hover:bg-indigo-500';
-    }
-  };
-
-  const getAccentText = (col: string) => {
-    switch(col) {
-      case 'emerald': return 'text-emerald-400';
-      case 'blue': return 'text-blue-400';
-      case 'rose': return 'text-rose-400';
-      case 'amber': return 'text-amber-400';
-      case 'purple': return 'text-purple-400';
-      default: return 'text-indigo-400';
-    }
-  };
-
-  const getAccentBorder = (col: string) => {
-    switch(col) {
-      case 'emerald': return 'border-emerald-600 focus-within:border-emerald-500';
-      case 'blue': return 'border-blue-600 focus-within:border-blue-500';
-      case 'rose': return 'border-rose-600 focus-within:border-rose-500';
-      case 'amber': return 'border-amber-500 focus-within:border-amber-500';
-      case 'purple': return 'border-purple-600 focus-within:border-purple-500';
-      default: return 'border-indigo-600 focus-within:border-indigo-500';
-    }
-  };
+  // getAccentBg / getAccentText / getAccentBorder were here. They were exported
+  // to the whole app and imported by nobody, which is why the accent picker in
+  // MenuTab could offer six colours and change none of them.
 
   // The ~80 Tailwind class strings for light/dark used to be written out inline
   // here. They are constant data, so they now live in `app/theme/getAppTheme`.
@@ -2392,9 +2370,6 @@ const persistProfileToBackend = async (patch: Record<string, unknown>) => {
     handleSyncContacts,
     formatStreetName,
     formatDistanceMeters,
-    getAccentBg,
-    getAccentText,
-    getAccentBorder,
   };
 }
 

@@ -75,19 +75,19 @@ export default function MilestonesPanel({
           The tiers alone are ambiguous: ten rows all reading ₦2,000 looks like a
           mistake until you know each one is a separate block. */}
       <div
-        className={`border rounded-[24px] p-5 shadow-sm ${
-          isDark ? 'bg-neutral-900/40 border-neutral-800' : 'bg-white border-stone-200/50'
+        className={`border rounded-3xl p-5 shadow-sm ${
+          isDark ? 'bg-neutral-900/40 border-neutral-800' : 'bg-white border-neutral-200/50'
         }`}
       >
-        <h3 className="text-sm font-black mb-2">How your reward works</h3>
-        <p className="text-[11.5px] leading-relaxed text-neutral-400">
+        <h3 className="text-sm font-bold mb-2">How your reward works</h3>
+        <p className="text-xs leading-relaxed text-neutral-400">
           You earn{' '}
           <span className="font-bold text-emerald-500">
             ₦{REWARD_PER_BLOCK_NGN.toLocaleString('en-NG')}
           </span>{' '}
           for every{' '}
           <span className="font-bold text-neutral-200 dark:text-neutral-200">
-            {REFERRALS_PER_BLOCK} verified referrals
+            {REFERRALS_PER_BLOCK} confirmed referrals
           </span>
           . It keeps paying — 20 referrals is two blocks, 50 is five — and it stacks on top of the
           monthly Area vs Area challenge.
@@ -95,15 +95,15 @@ export default function MilestonesPanel({
 
         <div className="mt-4 flex items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] uppercase tracking-wide text-neutral-500 font-bold">
+            <p className="text-xs uppercase tracking-wide text-neutral-500 font-medium">
               Earned so far
             </p>
-            <p className="text-2xl font-black text-emerald-500">
+            <p className="text-2xl font-bold text-emerald-500">
               {formatNaira(earnedSoFar * 100)}
             </p>
           </div>
-          <p className="text-[10.5px] text-neutral-400 font-medium text-right pb-1">
-            {verifiedInvites} verified ·{' '}
+          <p className="text-xs text-neutral-400 font-medium text-right pb-1">
+            {verifiedInvites} confirmed ·{' '}
             {verifiedInvites % REFERRALS_PER_BLOCK === 0 && verifiedInvites > 0
               ? 'block complete'
               : `${toNext} to your next ₦${REWARD_PER_BLOCK_NGN.toLocaleString('en-NG')}`}
@@ -113,8 +113,8 @@ export default function MilestonesPanel({
 
       {message && (
         <div
-          className={`rounded-2xl px-4 py-3 text-xs font-bold ${
-            message.ok ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'
+          className={`rounded-2xl px-4 py-3 text-xs font-medium ${
+            message.ok ? 'bg-emerald-500/10 text-emerald-500' : 'bg-red-500/10 text-red-500'
           }`}
         >
           {message.text}
@@ -129,14 +129,14 @@ export default function MilestonesPanel({
         return (
           <div
             key={milestone.key}
-            className={`border rounded-[24px] p-5 space-y-3 shadow-sm ${
+            className={`border rounded-3xl p-5 space-y-3 shadow-sm ${
               milestone.claimed
                 ? isDark
                   ? 'bg-emerald-950/20 border-emerald-900/40'
                   : 'bg-emerald-50/60 border-emerald-200/60'
                 : isDark
                   ? 'bg-neutral-900/40 border-neutral-800'
-                  : 'bg-white border-stone-200/50'
+                  : 'bg-white border-neutral-200/50'
             }`}
           >
             <div className="flex items-start justify-between gap-3">
@@ -148,25 +148,25 @@ export default function MilestonesPanel({
                     every one of the ten rows read ₦2,000, and the list looked like
                     the rate was ₦2,000 total no matter how many referrals you
                     brought. The total is what a person wants to see. */}
-                <span className="text-xl font-black block text-emerald-500">
+                <span className="text-xl font-bold block text-emerald-500">
                   {formatNaira(rewardNairaFor(milestone.invitesRequired) * 100)}
                 </span>
-                <span className="text-[11px] text-neutral-400 font-bold block mt-0.5">
-                  at {milestone.invitesRequired} verified referrals
+                <span className="text-xs text-neutral-400 font-medium block mt-0.5">
+                  at {milestone.invitesRequired} confirmed referrals
                 </span>
               </div>
               {milestone.claimed ? (
-                <span className="flex items-center gap-1 text-[10px] font-black uppercase text-emerald-500 shrink-0">
+                <span className="flex items-center gap-1 text-xs font-medium uppercase text-emerald-500 shrink-0">
                   <Check className="w-3.5 h-3.5" /> Claimed
                 </span>
               ) : (
-                <span className="text-[10px] font-bold text-neutral-400 shrink-0">
+                <span className="text-xs font-medium text-neutral-400 shrink-0">
                   {remaining > 0 ? `${remaining} to go` : 'Ready'}
                 </span>
               )}
             </div>
 
-            <p className="text-[10px] text-neutral-400 leading-relaxed">
+            <p className="text-xs text-neutral-400 leading-relaxed">
               This step adds {formatNaira(REWARD_PER_BLOCK_NGN * 100)} — one completed block of{' '}
               {REFERRALS_PER_BLOCK}.
             </p>
@@ -175,7 +175,7 @@ export default function MilestonesPanel({
                 the bar, and the number is clamped server-side too. */}
             <div className="h-1.5 rounded-full bg-neutral-500/10 overflow-hidden">
               <div
-                className={`h-full rounded-full transition-all ${milestone.claimed ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                className={`h-full rounded-full transition-all ${milestone.claimed ? 'bg-emerald-500' : 'bg-emerald-600'}`}
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -183,12 +183,12 @@ export default function MilestonesPanel({
             <div className="flex items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 {milestone.limitTotal !== null && (
-                  <span className="text-[9px] font-bold px-2 py-1 rounded-full bg-neutral-500/10 text-neutral-400">
+                  <span className="text-xs font-medium px-2 py-1 rounded-full bg-neutral-500/10 text-neutral-400">
                     Limited · {Math.max(0, milestone.limitTotal - milestone.claimedGlobalCount)} left
                   </span>
                 )}
                 {milestone.valueKobo > 0 && (
-                  <span className="text-[9px] font-bold px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-500">
+                  <span className="text-xs font-medium px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-500">
                     +{formatNaira(milestone.valueKobo)} this step
                   </span>
                 )}
@@ -198,9 +198,9 @@ export default function MilestonesPanel({
                 <button
                   disabled={!canClaim || busyKey === milestone.key}
                   onClick={() => void claim(milestone)}
-                  className={`text-[11px] font-black px-4 py-2 rounded-xl transition shrink-0 flex items-center gap-1.5 ${
+                  className={`text-xs font-medium px-4 py-2 rounded-xl transition shrink-0 flex items-center gap-1.5 ${
                     canClaim
-                      ? 'bg-amber-500 text-white active:scale-[0.98]'
+                      ? 'bg-emerald-600 text-white active:scale-[0.98]'
                       : 'bg-neutral-500/10 text-neutral-400 cursor-not-allowed'
                   }`}
                 >

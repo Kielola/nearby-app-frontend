@@ -55,11 +55,11 @@ export default function ChatTab() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="flex flex-col h-full bg-[#FAFAF9] dark:bg-[#111214]"
+              className="flex flex-col h-full bg-[#F7F8FA] dark:bg-[#111315]"
             >
               {/* --- Premium Chat Search (Height: 56px, Radius: 18px) --- */}
               <div className="px-5 pt-8 pb-2 shrink-0">
-                <div className="relative flex items-center h-[56px] rounded-[18px] px-4 border border-stone-200 dark:border-neutral-800 bg-white dark:bg-[#16171B] shadow-soft-sm transition-all duration-300 focus-within:ring-2 focus-within:ring-[#0F8A5F]/30 focus-within:border-[#0F8A5F]/50">
+                <div className="relative flex items-center h-[56px] rounded-2xl px-4 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111315] shadow-soft-sm transition-all duration-300 focus-within:ring-2 focus-within:ring-[#0F8A5F]/30 focus-within:border-[#0F8A5F]/50">
                   <Search className="w-5 h-5 mr-3 text-[#0F8A5F]" />
                   <input
                     ref={chatSearchInputRef}
@@ -67,7 +67,7 @@ export default function ChatTab() {
                     value={searchWideSop}
                     onChange={(e) => setSearchWideSop(e.target.value)}
                     placeholder="Search conversations..."
-                    className="bg-transparent text-sm w-full focus:outline-none text-[#161616] dark:text-[#FFFFFF] placeholder-stone-400 dark:placeholder-neutral-500 font-sans"
+                    className="bg-transparent text-sm w-full focus:outline-none text-[#161616] dark:text-[#FFFFFF] placeholder-neutral-400 dark:placeholder-neutral-500 font-sans"
                   />
                   {searchWideSop && (
                     <button 
@@ -75,7 +75,7 @@ export default function ChatTab() {
                         setSearchWideSop('');
                         triggerBeep(320, 0.05);
                       }} 
-                      className="p-1 rounded-full text-stone-400 hover:text-stone-600 dark:hover:text-neutral-200 transition"
+                      className="p-1 rounded-full text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 transition"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -84,7 +84,7 @@ export default function ChatTab() {
               </div>
 
               {/* Five elegant high-contrast filters matching WhatsApp & Snapchat layout */}
-              <div className="px-5 py-3 flex items-center space-x-2 overflow-x-auto scrollbar-none border-b border-stone-100 dark:border-neutral-800/40 shrink-0">
+              <div className="px-5 py-3 flex items-center space-x-2 overflow-x-auto scrollbar-none border-b border-neutral-100 dark:border-neutral-800/40 shrink-0">
                 {[
                   { id: 'all', label: 'All' },
                   { id: 'unread', label: 'Unread' },
@@ -100,12 +100,12 @@ export default function ChatTab() {
                         setChatFilter(item.id as any);
                         triggerBeep(380, 0.05);
                       }}
-                      className={`whitespace-nowrap rounded-full px-4.5 py-1.5 text-xs font-bold font-sans transition-all active:scale-95 cursor-pointer ${
+                      className={`whitespace-nowrap rounded-full px-4.5 py-1.5 text-xs font-medium font-sans transition-all active:scale-95 cursor-pointer ${
                         isActive
                           ? 'bg-[#0F8A5F] text-white shadow-soft-sm'
                           : appTheme === 'dark'
                             ? 'bg-[#1A1C20] text-neutral-400 hover:text-white border border-neutral-800/40'
-                            : 'bg-white text-stone-600 hover:text-black border border-stone-200/50'
+                            : 'bg-white text-neutral-600 hover:text-black border border-neutral-200/50'
                       }`}
                     >
                       {item.label}
@@ -122,18 +122,18 @@ export default function ChatTab() {
                       setShowArchivedOnly(true);
                       triggerBeep(330, 0.05);
                     }}
-                    className="w-full flex items-center justify-between p-3.5 rounded-[20px] border border-stone-200/60 dark:border-neutral-800/60 bg-white dark:bg-[#16171B] hover:bg-stone-50 dark:hover:bg-neutral-800/30 shadow-soft-sm transition-all"
+                    className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-neutral-200/60 dark:border-neutral-800/60 bg-white dark:bg-[#111315] hover:bg-neutral-50 dark:hover:bg-neutral-800/30 shadow-soft-sm transition-all"
                   >
                     <div className="flex items-center space-x-3">
                       <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-[#0F8A5F] flex items-center justify-center">
                         <Archive className="w-4.5 h-4.5" />
                       </div>
                       <div className="text-left">
-                        <span className="font-extrabold text-sm block text-neutral-900 dark:text-white">Archived Chats</span>
-                        <span className="text-[10.5px] text-stone-500 dark:text-neutral-400 font-medium">Viewing hidden conversations</span>
+                        <span className="font-semibold text-sm block text-neutral-900 dark:text-white">Archived Chats</span>
+                        <span className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">Viewing hidden conversations</span>
                       </div>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-100/60 dark:bg-emerald-500/20 text-xs font-black text-[#0F8A5F] dark:text-emerald-400">
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-100/60 dark:bg-emerald-500/20 text-xs font-medium text-[#0F8A5F] dark:text-emerald-400">
                       {archivedNeighborIds.length}
                     </span>
                   </button>
@@ -142,23 +142,23 @@ export default function ChatTab() {
 
               {/* View header if currently showing ONLY archived chats */}
               {showArchivedOnly && (
-                <div className="px-5 pt-4 pb-2 flex items-center justify-between border-b border-stone-100 dark:border-neutral-800/40 shrink-0 bg-white dark:bg-[#16171B]">
+                <div className="px-5 pt-4 pb-2 flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800/40 shrink-0 bg-white dark:bg-[#111315]">
                   <div className="flex items-center space-x-2">
                     <button
                       onClick={() => {
                         setShowArchivedOnly(false);
                         triggerBeep(300, 0.05);
                       }}
-                      className="p-1.5 rounded-full hover:bg-stone-100 dark:hover:bg-neutral-800 transition text-neutral-600 dark:text-neutral-400"
+                      className="p-1.5 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 transition text-neutral-600 dark:text-neutral-400"
                     >
                       <ArrowLeft className="w-5 h-5" />
                     </button>
                     <div className="text-left">
-                      <span className="font-extrabold text-base text-neutral-900 dark:text-white block">Archived Chats</span>
-                      <p className="text-[10px] text-stone-500 dark:text-neutral-400 font-medium">Keep conversations neat & organized</p>
+                      <span className="font-semibold text-base text-neutral-900 dark:text-white block">Archived Chats</span>
+                      <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">Keep conversations neat & organized</p>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-xs font-bold text-[#0F8A5F] dark:text-emerald-400">
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-xs font-medium text-[#0F8A5F] dark:text-emerald-400">
                     {sortedChatList.length} Archived
                   </span>
                 </div>
@@ -172,12 +172,12 @@ export default function ChatTab() {
                     if (localLogs.length === 0) {
                       return (
                         <div className="text-center py-16 flex flex-col items-center justify-center space-y-4">
-                          <div className="w-16 h-16 rounded-full bg-indigo-500/10 flex items-center justify-center text-3xl">
+                          <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center text-3xl">
                             📞
                           </div>
                           <div className="space-y-1 max-w-sm">
                             <h4 className="font-sans text-sm font-bold text-neutral-200">No Call History Yet</h4>
-                            <p className="font-mono text-[10px] text-neutral-500 leading-normal">
+                            <p className="text-xs text-neutral-500 leading-normal">
                               Dial your neighbors directly or establish high-fidelity WebRTC links to see call logs here.
                             </p>
                           </div>
@@ -210,7 +210,7 @@ export default function ChatTab() {
                           className={`p-3.5 rounded-2xl border transition-all flex items-center justify-between ${
                             appTheme === 'dark' 
                               ? 'bg-neutral-900/60 hover:bg-neutral-900 border-neutral-800' 
-                              : 'bg-white hover:bg-zinc-50 border-neutral-200 shadow-sm'
+                              : 'bg-white hover:bg-neutral-50 border-neutral-200 shadow-sm'
                           }`}
                         >
                           <div className="flex items-center space-x-3.5 min-w-0">
@@ -222,12 +222,12 @@ export default function ChatTab() {
                             {/* Call Details */}
                             <div className="min-w-0">
                               <div className="flex items-center space-x-1.5 flex-wrap">
-                                <span className={`font-sans text-xs font-bold truncate max-w-[120px] ${appTheme === 'dark' ? 'text-neutral-100' : 'text-neutral-900'}`}>
+                                <span className={`font-sans text-xs font-medium truncate max-w-[120px] ${appTheme === 'dark' ? 'text-neutral-100' : 'text-neutral-900'}`}>
                                   {nb.name}
                                 </span>
-                                <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-mono uppercase font-bold tracking-tight ${
+                                <span className={`text-xs px-1.5 py-0.5 rounded-full uppercase font-medium tracking-tight ${
                                   log.type === 'video' 
-                                    ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/25' 
+                                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/25' 
                                     : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/25'
                                 }`}>
                                   {log.type}
@@ -235,13 +235,13 @@ export default function ChatTab() {
                               </div>
 
                               {/* Type description */}
-                              <p className="text-[10px] font-mono mt-0.5 flex items-center space-x-1 text-neutral-400">
+                              <p className="text-xs mt-0.5 flex items-center space-x-1 text-neutral-400">
                                 {log.status === 'missed' ? (
                                   <span className="text-red-400 font-semibold flex items-center">
                                     🚨 Missed {log.incoming ? 'incoming' : 'outgoing'}
                                   </span>
                                 ) : log.status === 'declined' ? (
-                                  <span className="text-gray-500 flex items-center">
+                                  <span className="text-neutral-500 flex items-center">
                                     🚫 Declined
                                   </span>
                                 ) : (
@@ -251,7 +251,7 @@ export default function ChatTab() {
                                 )}
                               </p>
                               
-                              <span className="text-[9px] font-mono text-zinc-500 block mt-1">
+                              <span className="text-xs text-neutral-500 block mt-1">
                                 {formattedTime}
                               </span>
                             </div>
@@ -274,7 +274,7 @@ export default function ChatTab() {
                                 triggerBeep(450, 0.05);
                                 startCall(nb.id, 'video');
                               }}
-                              className="p-2 rounded-xl bg-neutral-800/40 hover:bg-neutral-800 border border-neutral-750/30 text-indigo-400 active:scale-95 transition-all cursor-pointer"
+                              className="p-2 rounded-xl bg-neutral-800/40 hover:bg-neutral-800 border border-neutral-750/30 text-emerald-400 active:scale-95 transition-all cursor-pointer"
                               title="Speed video-call"
                             >
                               <Camera className="w-3.5 h-3.5" />
@@ -295,16 +295,16 @@ export default function ChatTab() {
                           <div className="relative flex items-center justify-center w-28 h-28">
                             <div className="absolute inset-0 border border-[#0F8A5F]/10 rounded-full animate-pulse shadow-[0_0_30px_rgba(15,138,95,0.05)]" />
                             <div className="absolute inset-3 border border-[#0F8A5F]/20 rounded-full shadow-[0_0_20px_rgba(15,138,95,0.1)] animate-spin-slow" />
-                            <div className="absolute inset-6 border-2 border-[#0F8A5F]/40 rounded-full flex items-center justify-center bg-stone-100 dark:bg-neutral-800 shadow-[0_0_25px_rgba(15,138,95,0.15)]">
+                            <div className="absolute inset-6 border-2 border-[#0F8A5F]/40 rounded-full flex items-center justify-center bg-neutral-100 dark:bg-neutral-800 shadow-[0_0_25px_rgba(15,138,95,0.15)]">
                               <MessageCircle className="w-8 h-8 text-[#0F8A5F] drop-shadow-[0_0_4px_rgba(15,138,95,0.3)]" />
                             </div>
                           </div>
                           
                           <div className="space-y-2">
-                            <h3 className="font-sans font-black text-xl tracking-tight text-neutral-900 dark:text-white">
+                            <h3 className="font-sans font-bold text-xl tracking-tight text-neutral-900 dark:text-white">
                               No Conversations Yet
                             </h3>
-                            <p className="text-xs leading-relaxed text-stone-500 dark:text-neutral-400 font-medium">
+                            <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400 font-medium">
                               Start chatting with people nearby. Connect with neighbors within walking distance.
                             </p>
                           </div>
@@ -314,7 +314,7 @@ export default function ChatTab() {
                               setActiveTab('radar');
                               triggerBeep(500, 0.08);
                             }}
-                            className="px-6 py-3 bg-[#0F8A5F] hover:bg-[#0C7A53] text-white font-extrabold rounded-2xl transition active:scale-95 cursor-pointer shadow-soft-md text-xs flex items-center space-x-2"
+                            className="px-6 py-3 bg-[#0F8A5F] hover:bg-[#0C7A53] text-white font-medium rounded-2xl transition active:scale-95 cursor-pointer shadow-soft-md text-xs flex items-center space-x-2"
                           >
                             <span>Find People Nearby</span>
                             <ChevronRight className="w-4 h-4 text-[#DDF7EC]" />
@@ -334,9 +334,14 @@ export default function ChatTab() {
                       // watermark; the two hardcoded demo ids stay so the
                       // simulated companions still look unread.
                       const unreadCount = chatUnreadCounts?.[nb.id] ?? 0;
-                      const isUnread = unreadCount > 0 || nb.id === 'nb-1' || nb.id === 'nb-3' || msgs.some(m => m.isUnread === true);
-                      
-                      let subText = "Tap to chat and connect";
+                      // Unread is the server's watermark, plus the local flag a
+                      // thread carries until it is opened. No id is special.
+                      const isUnread = unreadCount > 0 || msgs.some(m => m.isUnread === true);
+
+                      let subText = "";
+                      // The avatar fallback. The per-id emoji overrides that used to
+                      // live here belonged to demo personas that no longer exist.
+                      const iconStr = (nb.avatarEmoji || '').trim();
                       let lastMsgIcon = null;
 
                       if (lastMsg) {
@@ -347,28 +352,49 @@ export default function ChatTab() {
                           lastMsgIcon = <ImageIcon className="w-3.5 h-3.5 text-[#0F8A5F] inline-block mr-1 align-middle" />;
                         } else if (lastMsg.type === 'voice') {
                           subText = "Voice note";
-                          lastMsgIcon = <Mic className="w-3.5 h-3.5 text-sky-500 inline-block mr-1 align-middle" />;
+                          lastMsgIcon = <Mic className="w-3.5 h-3.5 text-emerald-500 inline-block mr-1 align-middle" />;
                         } else if (lastMsg.type === 'document') {
                           subText = lastMsg.fileName || "Document";
-                          lastMsgIcon = <FileText className="w-3.5 h-3.5 text-amber-500 inline-block mr-1 align-middle" />;
+                          lastMsgIcon = <FileText className="w-3.5 h-3.5 text-neutral-400 inline-block mr-1 align-middle" />;
                         } else if (lastMsg.type === 'call_log') {
                           subText = lastMsg.callLog?.status === 'missed' ? "Missed call" : "Call ended";
-                          lastMsgIcon = <Phone className="w-3.5 h-3.5 text-rose-500 inline-block mr-1 align-middle" />;
+                          lastMsgIcon = <Phone className="w-3.5 h-3.5 text-red-500 inline-block mr-1 align-middle" />;
                         }
-                      } else if (nb.id === 'nb-myai') {
-                        subText = "Ready to give cool advice on farming & life!";
                       }
 
-                      // Custom representation icons
-                      let iconStr = nb.avatarEmoji;
-                      if (nb.id === 'nb-1') iconStr = " waffle 🧇 ";
-                      else if (nb.id === 'nb-2') iconStr = " car 🚗 ";
-                      else if (nb.id === 'nb-3') iconStr = " palette 🎨 ";
-                      else if (nb.id === 'nb-4') iconStr = " mic 🎤 ";
+                      // No message yet. The old fallback was "Tap to chat and
+                      // connect", which is an instruction, not a person — every
+                      // row said exactly the same thing, so the list read as a
+                      // menu of empty slots. Show who they actually are instead:
+                      // what they care about, then how far away they are. If we
+                      // know neither, say nothing rather than say "tap".
+                      if (!lastMsg) {
+                        if (nb.typingTo === 'user') {
+                          subText = "typing…";
+                        } else if (nb.bio?.trim()) {
+                          subText = nb.bio.trim();
+                        } else if (nb.interests?.length) {
+                          subText = nb.interests.slice(0, 3).join(' · ');
+                        } else if (nb.distanceMeters !== undefined) {
+                          subText =
+                            nb.distanceMeters < 1000
+                              ? `${Math.round(nb.distanceMeters)} m away`
+                              : `${(nb.distanceMeters / 1000).toFixed(1)} km away`;
+                        } else if (nb.onlineStatus === 'active') {
+                          subText = 'Online now';
+                        } else {
+                          subText = '';
+                        }
+                      }
 
+                      // A row, not a card. Each conversation used to be a 20px-rounded,
+                      // shadowed card with side margins, so a list of six people read as
+                      // six separate objects floating in a page. Messaging apps use
+                      // full-width rows and a hairline between them: the list is the
+                      // surface, not a stack of cards.
                       return (
                         /* Swipe gesture wrapper with container */
-                        <div key={nb.id} className="relative overflow-hidden rounded-[24px] bg-white dark:bg-[#16171B] border border-stone-100 dark:border-neutral-800/40 shadow-soft-sm mx-5">
+                        <div key={nb.id} className="relative overflow-hidden bg-white dark:bg-[#111315] border-b border-[#ECECEC] dark:border-[#2A2D31] last:border-b-0 mx-0">
                           {/* SWIPE ACTION BUTTONS: Revealed on Swipe Right (drag > 0) */}
                           <div className="absolute inset-y-0 left-0 flex items-center space-x-1 pl-3 z-0">
                             <button
@@ -376,11 +402,11 @@ export default function ChatTab() {
                                 e.stopPropagation();
                                 handleTogglePinChat(nb.id);
                               }}
-                              className="h-[58px] px-3.5 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex flex-col items-center justify-center transition-all cursor-pointer active:scale-95 border border-amber-500/20 shadow-soft-xs"
+                              className="h-[58px] px-3.5 rounded-2xl bg-neutral-500/10 hover:bg-neutral-500/20 text-neutral-600 dark:text-neutral-300 flex flex-col items-center justify-center transition-all cursor-pointer active:scale-95 border border-neutral-500/20 shadow-soft-xs"
                               title={nb.pinned ? "Unpin Chat" : "Pin Chat"}
                             >
                               <Pin className="w-4 h-4 rotate-45" />
-                              <span className="text-[8px] font-black mt-1 uppercase tracking-tight">{nb.pinned ? 'Unpin' : 'Pin'}</span>
+                              <span className="text-xs font-medium mt-1 uppercase tracking-tight">{nb.pinned ? 'Unpin' : 'Pin'}</span>
                             </button>
                             <button
                               onClick={(e) => {
@@ -391,7 +417,7 @@ export default function ChatTab() {
                               title="Mark Unread"
                             >
                               <CheckCheck className="w-4 h-4" />
-                              <span className="text-[8px] font-black mt-1 uppercase tracking-tight">Status</span>
+                              <span className="text-xs font-medium mt-1 uppercase tracking-tight">Status</span>
                             </button>
                           </div>
 
@@ -406,29 +432,29 @@ export default function ChatTab() {
                               title="Archive Chat"
                             >
                               <Archive className="w-4 h-4" />
-                              <span className="text-[8px] font-black mt-1 uppercase tracking-tight">Archive</span>
+                              <span className="text-xs font-medium mt-1 uppercase tracking-tight">Archive</span>
                             </button>
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleToggleMuteNeighbor(nb.id);
                               }}
-                              className="h-[58px] px-3.5 rounded-2xl bg-stone-500/10 hover:bg-stone-500/20 text-stone-600 dark:text-stone-400 flex flex-col items-center justify-center transition-all cursor-pointer active:scale-95 border border-stone-500/20 shadow-soft-xs"
+                              className="h-[58px] px-3.5 rounded-2xl bg-neutral-500/10 hover:bg-neutral-500/20 text-neutral-600 dark:text-neutral-400 flex flex-col items-center justify-center transition-all cursor-pointer active:scale-95 border border-neutral-500/20 shadow-soft-xs"
                               title="Mute Chat"
                             >
                               <VolumeX className="w-4 h-4" />
-                              <span className="text-[8px] font-black mt-1 uppercase tracking-tight">{mutedNeighborIds.includes(nb.id) ? 'Unmute' : 'Mute'}</span>
+                              <span className="text-xs font-medium mt-1 uppercase tracking-tight">{mutedNeighborIds.includes(nb.id) ? 'Unmute' : 'Mute'}</span>
                             </button>
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleDeleteChat(nb.id);
                               }}
-                              className="h-[58px] px-3.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex flex-col items-center justify-center transition-all cursor-pointer active:scale-95 border border-rose-500/20 shadow-soft-xs"
+                              className="h-[58px] px-3.5 rounded-2xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 flex flex-col items-center justify-center transition-all cursor-pointer active:scale-95 border border-red-500/20 shadow-soft-xs"
                               title="Delete Chat"
                             >
                               <Trash2 className="w-4 h-4" />
-                              <span className="text-[8px] font-black mt-1 uppercase tracking-tight">Delete</span>
+                              <span className="text-xs font-medium mt-1 uppercase tracking-tight">Delete</span>
                             </button>
                           </div>
 
@@ -469,12 +495,12 @@ export default function ChatTab() {
                             }}
                             className={`h-[72px] p-3 flex items-center space-x-3 cursor-pointer transition-colors duration-150 relative z-10 select-none ${
                               appTheme === 'dark'
-                                ? 'bg-[#16171B] hover:bg-[#1C1D22] text-white'
-                                : 'bg-white hover:bg-stone-50 text-neutral-900'
+                                ? 'bg-[#111315] hover:bg-[#1A1C1F] text-white'
+                                : 'bg-white hover:bg-neutral-50 text-neutral-900'
                             }`}
                           >
                             {/* Circular profile image (Size: 44px) with micro pulse indicator */}
-                            <div className="w-11 h-11 rounded-full bg-stone-100 dark:bg-neutral-800 border border-stone-100 dark:border-neutral-800 flex items-center justify-center shadow-soft-xs select-none flex-shrink-0 relative">
+                            <div className="w-11 h-11 rounded-full bg-neutral-100 dark:bg-neutral-800 border border-neutral-100 dark:border-neutral-800 flex items-center justify-center shadow-soft-xs select-none flex-shrink-0 relative">
                               {nb.customProfilePhoto ? (
                                 <img 
                                   src={nb.customProfilePhoto} 
@@ -488,22 +514,17 @@ export default function ChatTab() {
                               
                               {/* Glowing Active Status Beacon */}
                               {(() => {
-                                const status = nb.id === 'nb-myai' ? 'active' :
-                                               nb.id === 'nb-1' ? 'active' :
-                                                nb.id === 'nb-2' ? 'away' :
-                                                nb.id === 'nb-3' ? 'offline' :
-                                                nb.id === 'nb-4' ? 'away' :
-                                                (nb.onlineStatus || 'offline');
+                                const status = nb.onlineStatus || 'offline';
                                 if (status === 'active') {
                                   return (
-                                    <span className="absolute bottom-0 right-0 w-3 h-3 bg-[#0F8A5F] rounded-full border-2 border-white dark:border-[#16171B] flex items-center justify-center shadow-soft-xs">
+                                    <span className="absolute bottom-0 right-0 w-3 h-3 bg-[#0F8A5F] rounded-full border-2 border-white dark:border-[#111315] flex items-center justify-center shadow-soft-xs">
                                       <span className="w-1.5 h-1.5 bg-white rounded-full animate-ping absolute" />
                                     </span>
                                   );
                                 } else if (status === 'away') {
-                                  return <span className="absolute bottom-0 right-0 w-3 h-3 bg-[#F59E0B] rounded-full border-2 border-white dark:border-[#16171B] shadow-soft-xs" />;
+                                  return <span className="absolute bottom-0 right-0 w-3 h-3 bg-[#F59E0B] rounded-full border-2 border-white dark:border-[#111315] shadow-soft-xs" />;
                                 } else {
-                                  return <span className="absolute bottom-0 right-0 w-3 h-3 bg-stone-400 dark:bg-neutral-500 rounded-full border-2 border-white dark:border-[#16171B] shadow-soft-xs" />;
+                                  return <span className="absolute bottom-0 right-0 w-3 h-3 bg-neutral-400 dark:bg-neutral-500 rounded-full border-2 border-white dark:border-[#111315] shadow-soft-xs" />;
                                 }
                               })()}
                             </div>
@@ -523,52 +544,54 @@ export default function ChatTab() {
                                   )}
                                   
                                   {mutedNeighborIds.includes(nb.id) && (
-                                    <VolumeX className="w-3.5 h-3.5 text-stone-400 dark:text-neutral-500 flex-shrink-0" />
+                                    <VolumeX className="w-3.5 h-3.5 text-neutral-400 dark:text-neutral-500 flex-shrink-0" />
                                   )}
                                   
                                   {blockedNeighborIds.includes(nb.id) && (
-                                    <span className="text-[8px] px-1.5 py-0.2 bg-red-500/10 text-red-500 rounded-md font-bold uppercase tracking-wider scale-90 flex-shrink-0">Blocked</span>
+                                    <span className="text-xs px-1.5 py-0.2 bg-red-500/10 text-red-500 rounded-md font-medium uppercase tracking-wider scale-90 flex-shrink-0">Blocked</span>
                                   )}
                                   {nb.isGroup && (
-                                    <span className="bg-[#0F8A5F]/10 text-[#0F8A5F] text-[8px] px-1.5 py-0.2 rounded-md font-black flex-shrink-0">
+                                    <span className="bg-[#0F8A5F]/10 text-[#0F8A5F] text-xs px-1.5 py-0.2 rounded-md font-medium flex-shrink-0">
                                       GROUP
-                                    </span>
-                                  )}
-                                  {nb.id === 'nb-myai' && (
-                                    <span className="bg-sky-500/10 text-sky-600 dark:text-sky-400 text-[8px] px-1.5 py-0.2 rounded-md font-black animate-pulse flex-shrink-0">
-                                      AI
                                     </span>
                                   )}
                                 </div>
                                 
                                 {/* Timestamp Top Right */}
-                                <span className={`text-[10px] font-sans font-medium flex-shrink-0 ${isUnread ? 'text-[#0F8A5F] font-bold' : 'text-stone-400 dark:text-neutral-500'}`}>
-                                  {lastMsg 
-                                    ? new Date(lastMsg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
-                                    : (nb.lastSeen 
-                                        ? new Date(nb.lastSeen).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
-                                        : '5:13 PM')}
+                                <span className={`text-xs font-sans font-medium flex-shrink-0 ${isUnread ? 'text-[#0F8A5F] font-medium' : 'text-neutral-400 dark:text-neutral-500'}`}>
+                                  {/* Real time, or nothing. This used to fall back to a
+                                      hardcoded '5:13 PM', so a stranger you had never
+                                      spoken to appeared to have messaged you at 5:13. */}
+                                  {lastMsg
+                                    ? new Date(lastMsg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                                    : nb.lastSeen
+                                      ? new Date(nb.lastSeen).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                                      : ''}
                                 </span>
                               </div>
 
                               {/* Line 2: Last Discussion (15px, Gray) + Indicators (Unread Badge, Pin, Trust) */}
                               <div className="flex items-center justify-between mt-1">
-                                <div className={`text-[13px] truncate max-w-[200px] flex items-center space-x-1 ${isUnread ? 'text-neutral-900 dark:text-white font-extrabold' : 'text-stone-500 dark:text-neutral-400'}`}>
+                                <div className={`text-sm truncate max-w-[200px] flex items-center space-x-1 ${isUnread ? 'text-neutral-900 dark:text-white font-semibold' : 'text-neutral-500 dark:text-neutral-400'}`}>
                                   {lastMsg && lastMsg.senderId === 'user' && (
                                     <span className="mr-1">
                                       {lastMsg.status === 'read' ? (
-                                        <CheckCheck className="w-3.5 h-3.5 text-sky-500 inline" />
+                                        <CheckCheck className="w-3.5 h-3.5 text-emerald-500 inline" />
                                       ) : lastMsg.status === 'delivered' ? (
-                                        <CheckCheck className="w-3.5 h-3.5 text-stone-400 inline" />
+                                        <CheckCheck className="w-3.5 h-3.5 text-neutral-400 inline" />
                                       ) : (
-                                        <Check className="w-3.5 h-3.5 text-stone-400 inline" />
+                                        <Check className="w-3.5 h-3.5 text-neutral-400 inline" />
                                       )}
                                     </span>
                                   )}
                                   
                                   {/* Simulated Typing Indicator */}
-                                  {simulatedTypingMap[nb.id] || nb.typingTo === currentUser?.uid ? (
-                                    <span className="text-[#0F8A5F] font-black animate-pulse">typing...</span>
+                                  {/* `nb.typingTo === currentUser?.uid` was true for every row whenever either
+                                      side was undefined — undefined === undefined. Guard the
+                                      existence of a value before comparing it. */}
+                                  {simulatedTypingMap[nb.id] ||
+                                  (Boolean(nb.typingTo) && nb.typingTo === currentUser?.uid) ? (
+                                    <span className="text-[#0F8A5F] font-bold animate-pulse">typing...</span>
                                   ) : (
                                     <span className="truncate flex items-center">
                                       {lastMsgIcon}
@@ -579,34 +602,34 @@ export default function ChatTab() {
 
                                 {/* Right Side Badges */}
                                 <div className="flex items-center space-x-2 flex-shrink-0">
-                                  {/* Trust Badge (Optional) */}
-                                  {nb.trustScore !== undefined && (
-                                    <span className="text-[8px] px-1.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-[#0F8A5F] font-extrabold">
-                                      ⭐ {nb.trustScore.toFixed(1)}
-                                    </span>
-                                  )}
-                                  
+                                  {/* The trust score used to sit here as a star
+                                      rating. A star next to every name makes a friend
+                                      list look like a marketplace — it is a judgement
+                                      shown before you have met anyone. It belongs on
+                                      the profile, where you have gone looking for it. */}
                                   {nb.pinned && (
-                                    <Pin className="w-3.5 h-3.5 text-amber-500 rotate-45 fill-amber-500/20" />
+                                    <Pin className="w-3.5 h-3.5 text-[#0F8A5F] rotate-45 fill-[#0F8A5F]/20" />
                                   )}
                                   
                                   {/* Real unread count. Replaces the hardcoded "1" that
                                       was shown for any thread flagged unread — it said the
                                       same thing whether one message or twenty had arrived. */}
                                   {unreadCount > 0 ? (
-                                    <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#0F8A5F] text-white text-[9px] font-black flex items-center justify-center shadow-soft-sm">
+                                    <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#0F8A5F] text-white text-xs font-medium flex items-center justify-center shadow-soft-sm">
                                       {unreadCount > 99 ? '99+' : unreadCount}
                                     </span>
                                   ) : isUnread ? (
-                                    <span className="w-4.5 h-4.5 rounded-full bg-[#0F8A5F] text-white text-[9px] font-black flex items-center justify-center animate-pulse shadow-soft-sm">
+                                    <span className="w-4.5 h-4.5 rounded-full bg-[#0F8A5F] text-white text-xs font-medium flex items-center justify-center animate-pulse shadow-soft-sm">
                                       1
                                     </span>
                                   ) : null}
                                   
-                                  {/* Web Safe Encryption Symbol */}
-                                  <span className="text-stone-400 dark:text-neutral-600 text-[10px]" title="End-to-End Encrypted">
-                                    🔒
-                                  </span>
+                                  {/* A padlock on every row, titled "End-to-End
+                                      Encrypted". Two problems: a symbol that appears on
+                                      every row tells you nothing about any row, and the
+                                      claim was not true — messages are stored on our
+                                      server, which is not end-to-end encryption.
+                                      Security you assert falsely is worse than silence. */}
                                 </div>
                               </div>
                             </div>
@@ -620,11 +643,11 @@ export default function ChatTab() {
                         {/* Pinned section header & elements */}
                         {pinnedChats.length > 0 && (
                           <div className="space-y-2.5">
-                            <div className="px-5 pt-3 pb-1 flex items-center space-x-1.5 text-[11px] font-black text-amber-500 uppercase tracking-wider font-sans">
-                              <Pin className="w-3.5 h-3.5 rotate-45 text-amber-500 fill-amber-500/20" />
+                            <div className="px-5 pt-3 pb-1 flex items-center space-x-1.5 text-xs font-medium text-[#0F8A5F] uppercase tracking-wider font-sans">
+                              <Pin className="w-3.5 h-3.5 rotate-45 text-[#0F8A5F] fill-[#0F8A5F]/20" />
                               <span>Pinned Chats</span>
                             </div>
-                            <div className="space-y-3">
+                            <div className="space-y-0">
                               {pinnedChats.map((nb) => renderCard(nb))}
                             </div>
                           </div>
@@ -634,11 +657,11 @@ export default function ChatTab() {
                         {recentChats.length > 0 && (
                           <div className="space-y-2.5">
                             {pinnedChats.length > 0 && (
-                              <div className="px-5 pt-3 pb-1 text-[11px] font-black text-stone-400 dark:text-neutral-500 uppercase tracking-wider font-sans">
+                              <div className="px-5 pt-3 pb-1 text-xs font-medium text-neutral-400 dark:text-neutral-500 uppercase tracking-wider font-sans">
                                 <span>Recent Chats</span>
                               </div>
                             )}
-                            <div className="space-y-3">
+                            <div className="space-y-0">
                               {recentChats.map((nb) => renderCard(nb))}
                             </div>
                           </div>
@@ -653,14 +676,14 @@ export default function ChatTab() {
                   {pendingFriendRequests.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full text-center p-8 space-y-3">
                       <span className="text-3xl text-brand-blue animate-bounce">📬</span>
-                      <p className={`text-sm font-display font-bold ${appTheme === 'dark' ? 'text-[#F9FAFB]' : 'text-[#111827]'}`}>No Connection Requests</p>
-                      <p className={`text-xs leading-relaxed max-w-xs ${appTheme === 'dark' ? 'text-[#9CA3AF]' : 'text-[#6B7280]'}`}>
+                      <p className={`text-sm font-display font-bold ${appTheme === 'dark' ? 'text-[#F7F8FA]' : 'text-[#1A1C1F]'}`}>No Connection Requests</p>
+                      <p className={`text-xs leading-relaxed max-w-xs ${appTheme === 'dark' ? 'text-[#9CA3AF]' : 'text-[#6E6E73]'}`}>
                         You're fully up to date! Grid requests from walking-distance neighbors will show up here.
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <p className={`text-[11px] font-sans font-semibold uppercase tracking-wider ${appTheme === 'dark' ? 'text-zinc-500' : 'text-zinc-400'}`}>
+                      <p className={`text-xs font-sans font-semibold uppercase tracking-wider ${appTheme === 'dark' ? 'text-neutral-500' : 'text-neutral-400'}`}>
                         Incoming neighbor connections ({pendingFriendRequests.length})
                       </p>
                       
@@ -675,7 +698,7 @@ export default function ChatTab() {
                           id: reqId,
                           name: 'Neighbor',
                           username: 'neighbor',
-                          avatarColor: 'bg-indigo-500',
+                          avatarColor: 'bg-emerald-500',
                           avatarEmoji: '🙋',
                           distanceMeters: undefined
                         };
@@ -686,21 +709,21 @@ export default function ChatTab() {
                             className={`p-4 rounded-2xl border flex flex-col space-y-3 shadow-sm ${theme.cardBg}`}
                           >
                             <div className="flex items-center space-x-3.5">
-                              <div className={`w-11 h-11 rounded-full ${requester.avatarColor || 'bg-indigo-500'} flex items-center justify-center text-xl shadow-inner select-none flex-shrink-0`}>
+                              <div className={`w-11 h-11 rounded-full ${requester.avatarColor || 'bg-emerald-500'} flex items-center justify-center text-xl shadow-inner select-none flex-shrink-0`}>
                                 <span>{requester.avatarEmoji}</span>
                               </div>
                               <div className="min-w-0 flex-1">
-                                <h4 className={`font-display font-bold text-sm ${appTheme === 'dark' ? 'text-[#F9FAFB]' : 'text-[#111827]'}`}>
+                                <h4 className={`font-display font-bold text-sm ${appTheme === 'dark' ? 'text-[#F7F8FA]' : 'text-[#1A1C1F]'}`}>
                                   {requester.name}
                                 </h4>
-                                <p className={`text-xs truncate ${appTheme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                                <p className={`text-xs truncate ${appTheme === 'dark' ? 'text-neutral-400' : 'text-neutral-500'}`}>
                                   @{requester.username}{requester.distanceMeters !== undefined ? ` • ${requester.distanceMeters}m away` : ''}
                                 </p>
                               </div>
                             </div>
                             
-                            <p className={`text-xs font-sans italic px-1 ${appTheme === 'dark' ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                              "Hey! I live nearby o, saw your radar pin and wanted to say hi! Let's connect!"
+                            <p className={`text-xs font-sans italic px-1 ${appTheme === 'dark' ? 'text-neutral-400' : 'text-neutral-600'}`}>
+ "Hey! I live nearby o, saw your radar pin and wanted to say hi! Let's connect!"
                             </p>
 
                             <div className="flex items-center space-x-2 pt-1">
@@ -709,7 +732,7 @@ export default function ChatTab() {
                                   // Accept Action
                                   handleAcceptFriendRequest(reqId);
                                 }}
-                                className="flex-1 py-2 bg-[#25D366] hover:bg-[#20ba59] text-white rounded-xl text-xs font-bold font-sans transition-all active:scale-95 cursor-pointer flex items-center justify-center space-x-1"
+                                className="flex-1 py-2 bg-[#0F8A5F] hover:bg-[#0F8A5F] text-white rounded-xl text-xs font-medium font-sans transition-all active:scale-95 cursor-pointer flex items-center justify-center space-x-1"
                               >
                                 <span>Accept</span>
                                 <span>✅</span>
@@ -720,7 +743,7 @@ export default function ChatTab() {
                                   // Decline Action
                                   handleDeclineFriendRequest(reqId);
                                 }}
-                                className="flex-1 py-2 bg-red-600/10 hover:bg-red-600/20 text-red-500 border border-red-600/30 rounded-xl text-xs font-bold font-sans transition-all active:scale-95 cursor-pointer flex items-center justify-center space-x-1"
+                                className="flex-1 py-2 bg-red-600/10 hover:bg-red-600/20 text-red-500 border border-red-600/30 rounded-xl text-xs font-medium font-sans transition-all active:scale-95 cursor-pointer flex items-center justify-center space-x-1"
                               >
                                 <span>Decline</span>
                                 <span>❌</span>
@@ -759,19 +782,19 @@ export default function ChatTab() {
                         appTheme === 'dark' ? 'bg-neutral-950 border-neutral-800 text-white' : 'bg-white border-neutral-200 text-black'
                       }`}
                     >
-                      <div className="w-12 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4 cursor-pointer" onClick={() => setShowNewChatDrawer(false)} />
+                      <div className="w-12 h-1 bg-neutral-300 dark:bg-neutral-700 rounded-full mx-auto mb-4 cursor-pointer" onClick={() => setShowNewChatDrawer(false)} />
                       
                       <div className="flex justify-between items-center mb-4">
                         <div>
                           <h3 className="text-lg font-bold">New Chat</h3>
-                          <p className="text-xs text-zinc-500">Pick a local neighbor on your proximity grid</p>
+                          <p className="text-xs text-neutral-500">Pick a local neighbor on your proximity grid</p>
                         </div>
                         <button
                           onClick={() => {
                             setShowNewChatDrawer(false);
                             triggerBeep(320, 0.04);
                           }}
-                          className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition flex items-center justify-center text-zinc-500"
+                          className="w-8 h-8 rounded-full bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition flex items-center justify-center text-neutral-500"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -780,12 +803,7 @@ export default function ChatTab() {
                       {/* Pick list of local neighbors */}
                       <div className="flex-1 overflow-y-auto space-y-2.5 pr-1 scrollbar-thin">
                         {neighbors.map((nb) => {
-                          const status = nb.id === 'nb-myai' ? 'active' :
-                                         nb.id === 'nb-1' ? 'active' :
-                                          nb.id === 'nb-2' ? 'away' :
-                                          nb.id === 'nb-3' ? 'offline' :
-                                          nb.id === 'nb-4' ? 'away' :
-                                          (nb.onlineStatus || 'offline');
+                          const status = nb.onlineStatus || 'offline';
                           return (
                             <div
                               key={nb.id}
@@ -795,7 +813,7 @@ export default function ChatTab() {
                                 triggerBeep(450, 0.1);
                               }}
                               className={`p-3.5 rounded-2xl flex items-center justify-between cursor-pointer transition ${
-                                appTheme === 'dark' ? 'hover:bg-neutral-800 bg-neutral-900/40' : 'hover:bg-zinc-100 bg-zinc-50 border border-zinc-100'
+                                appTheme === 'dark' ? 'hover:bg-neutral-800 bg-neutral-900/40' : 'hover:bg-neutral-100 bg-neutral-50 border border-neutral-100'
                               }`}
                             >
                               <div className="flex items-center space-x-3">
@@ -806,15 +824,15 @@ export default function ChatTab() {
                                     <span>{nb.avatarEmoji}</span>
                                   )}
                                   <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border border-white dark:border-neutral-900 ${
-                                    status === 'active' ? 'bg-[#25D366]' : status === 'away' ? 'bg-[#F59E0B]' : 'bg-zinc-400'
+                                    status === 'active' ? 'bg-[#0F8A5F]' : status === 'away' ? 'bg-[#F59E0B]' : 'bg-neutral-400'
                                   }`} />
                                 </div>
                                 <div className="min-w-0">
                                   <span className="font-bold text-sm block truncate">{nb.name}</span>
-                                  <span className="text-xs text-zinc-500 truncate block">@{nb.username}{nb.distanceMeters !== undefined ? ` • ${nb.distanceMeters}m away` : ''}</span>
+                                  <span className="text-xs text-neutral-500 truncate block">@{nb.username}{nb.distanceMeters !== undefined ? ` • ${nb.distanceMeters}m away` : ''}</span>
                                 </div>
                               </div>
-                              <span className="text-xs text-[#25D366] font-bold flex-shrink-0">Chat →</span>
+                              <span className="text-xs text-[#0F8A5F] font-medium flex-shrink-0">Chat →</span>
                             </div>
                           );
                         })}

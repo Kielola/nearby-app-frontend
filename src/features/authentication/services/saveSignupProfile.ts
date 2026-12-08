@@ -1,6 +1,8 @@
 import { usersApi } from '../../../lib/api/usersApi';
+import { marketApi } from '../../market/api';
 import {
   clearSignupProfile,
+  getSignupProfile,
   hasSignupProfile,
   signupProfilePayload,
 } from '../signupProfile';
@@ -16,30 +18,42 @@ import {
  * with, so the two genuinely cannot happen in one request. This runs immediately
  * after, while the new session is live.
  *
+ * ## Vendor accounts
+ *
+ * A person who chose "I sell things" gets a shop created in the same step, with
+ * the WhatsApp number they gave. If that second call fails the *account* still
+ * exists — they simply have no shop yet, and `POST /market/vendors/me` from the
+ * market tab creates one later. Registration is never rolled back for it.
+ *
  * ## Why a failure here is not an error the user sees
  *
  * At this point the account is real and the user is signed in. Showing them a
- * failure because their *age* did not save would be alarming and misleading — it
- * would read as "registration failed" when registration succeeded. So this
- * returns a boolean, and the caller does not surface it.
+ * failure because their *age* did not save would read as "registration failed"
+ * when registration succeeded. So this returns a boolean, and the caller does
+ * not surface it.
  *
  * The answers are NOT discarded on failure: `clearSignupProfile` runs only on
- * success, so a failed save leaves the values in the store. That is deliberate —
- * losing them would recreate the exact problem these fields were added to fix,
- * an account with an empty profile.
- *
- * ## The one thing this does not do
- *
- * There is no automatic retry. If the save fails the answers sit in the store
- * until something clears them, which today means until the tab is closed. A
- * retry on the next successful profile load would be the proper fix and is noted
- * as outstanding rather than quietly implied.
+ * success, so a failed save leaves the values in the store.
  */
 export async function saveSignupProfile(): Promise<boolean> {
   if (!hasSignupProfile()) return false;
 
   try {
     await usersApi.updateMe(signupProfilePayload());
+
+    // The shop is created only for a vendor account, and only once the profile
+    // save has succeeded — a vendor with no name is a shop nobody can find.
+    const profile = getSignupProfile();
+    if (profile.accountType === 'vendor') {
+      await marketApi
+        .createVendor({
+          displayName: profile.businessName.trim() || profile.displayName.trim(),
+          whatsappPhone: profile.whatsappPhone.trim() || undefined,
+          town: profile.streetName.trim() || undefined,
+        })
+        .catch(() => undefined);
+    }
+
     clearSignupProfile();
     return true;
   } catch {

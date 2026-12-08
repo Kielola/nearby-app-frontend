@@ -80,7 +80,7 @@ export default function RadarTab() {
                     setAudioFeedback(`📍 Centered radar on ${selectedPreset.city}!`);
                     setTimeout(() => setAudioFeedback(""), 2000);
                   }} 
-                  className="w-12 h-12 rounded-full bg-[#111827] border border-white/15 hover:border-white/30 text-white shadow-2xl flex items-center justify-center hover:bg-[#1E293B] active:scale-95 transition-all cursor-pointer"
+                  className="w-12 h-12 rounded-full bg-[#1A1C1F] border border-white/15 hover:border-white/30 text-white shadow-2xl flex items-center justify-center hover:bg-[#1A1C1F] active:scale-95 transition-all cursor-pointer"
                   title="Center map on epicenter"
                 >
                   <Navigation className="w-6 h-6 text-white fill-white transform rotate-45 translate-x-[1px] -translate-y-[1px]" />
@@ -119,11 +119,11 @@ export default function RadarTab() {
                   <div className="flex justify-between items-center">
                     <div className="flex items-center space-x-2">
                       <span className="text-sm select-none">📡</span>
-                      <span className="font-extrabold text-sm tracking-tight text-white">Active Radar Controls</span>
+                      <span className="font-semibold text-sm tracking-tight text-white">Active Radar Controls</span>
                     </div>
                     <button
                       onClick={() => { setShowRadarDrawer(false); triggerBeep(300, 0.04); }}
-                      className="text-zinc-400 hover:text-white bg-white/10 rounded-full w-5 h-5 flex items-center justify-center text-xs leading-none"
+                      className="text-neutral-400 hover:text-white bg-white/10 rounded-full w-5 h-5 flex items-center justify-center text-xs leading-none"
                     >
                       ×
                     </button>
@@ -132,11 +132,11 @@ export default function RadarTab() {
                   {/* Proximity Filter Slider */}
                   <div className="space-y-2 pt-1 border-t border-neutral-900">
                     <div className="flex justify-between items-center text-xs">
-                      <span className="text-zinc-400 font-extrabold flex items-center space-x-1">
+                      <span className="text-neutral-400 font-semibold flex items-center space-x-1">
                         <span>📏</span>
                         <span>Discovery Radius</span>
                       </span>
-                      <span className="text-[#00AFEF] font-black">{radarRadius} meters</span>
+                      <span className="text-[#0F8A5F] font-bold">{radarRadius} meters</span>
                     </div>
                     <input
                       type="range"
@@ -148,7 +148,7 @@ export default function RadarTab() {
                         setRadarRadius(Number(e.target.value));
                         triggerBeep(380, 0.05);
                       }}
-                      className="w-full h-1.5 rounded-lg cursor-pointer accent-[#00AFEF] bg-white/15"
+                      className="w-full h-1.5 rounded-lg cursor-pointer accent-[#0F8A5F] bg-white/15"
                     />
                     
                     {/* Quick Preset Buttons */}
@@ -160,10 +160,10 @@ export default function RadarTab() {
                             setRadarRadius(presetVal);
                             triggerBeep(390, 0.04);
                           }}
-                          className={`px-1.5 py-0.5 rounded text-[8px] font-bold transition ${
+                          className={`px-1.5 py-0.5 rounded text-xs font-medium transition ${
                             radarRadius === presetVal
-                              ? "bg-[#00AFEF] text-white"
-                              : "bg-white/5 text-zinc-400 hover:text-white"
+                              ? "bg-[#0F8A5F] text-white"
+                              : "bg-white/5 text-neutral-400 hover:text-white"
                           }`}
                         >
                           {presetVal}m
@@ -174,7 +174,7 @@ export default function RadarTab() {
 
                   {/* Privacy Mode Selector Scheme o! */}
                   <div className="space-y-2 pt-3 border-t border-neutral-900">
-                    <span className="text-xs text-zinc-400 font-extrabold block flex items-center space-x-1">
+                    <span className="text-xs text-neutral-400 font-medium block flex items-center space-x-1">
                       <span>🕵️‍♂️</span>
                       <span>Location Privacy Scheme</span>
                     </span>
@@ -193,10 +193,10 @@ export default function RadarTab() {
                             setAudioFeedback(`🔒 Privacy set to: ${scheme.label}`);
                             setTimeout(() => setAudioFeedback(""), 2000);
                           }}
-                          className={`py-1.5 px-0.5 rounded-lg text-[10px] font-bold text-center transition ${
+                          className={`py-1.5 px-0.5 rounded-lg text-xs font-medium text-center transition ${
                             radarVisibilityMode === scheme.id
-                              ? 'bg-[#00AFEF] text-white shadow-sm'
-                              : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                              ? 'bg-[#0F8A5F] text-white shadow-sm'
+                              : 'text-neutral-400 hover:text-white hover:bg-white/5'
                           }`}
                         >
                           {scheme.label}
@@ -207,7 +207,7 @@ export default function RadarTab() {
 
                   {/* Map Engine Provider Selection */}
                   <div className="space-y-2 pt-3 border-t border-neutral-900">
-                    <span className="text-xs text-zinc-400 font-extrabold block flex items-center space-x-1">
+                    <span className="text-xs text-neutral-400 font-medium block flex items-center space-x-1">
                       <span>🗺️</span>
                       <span>Map Engine Provider</span>
                     </span>
@@ -225,10 +225,10 @@ export default function RadarTab() {
                           setAudioFeedback("🗺️ Map engine set to Google Maps");
                           setTimeout(() => setAudioFeedback(""), 2000);
                         }}
-                        className={`py-1.5 px-0.5 rounded-lg text-[10px] font-bold text-center transition ${
+                        className={`py-1.5 px-0.5 rounded-lg text-xs font-medium text-center transition ${
                           usingGoogleMaps
-                            ? 'bg-[#00AFEF] text-white shadow-sm'
-                            : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                            ? 'bg-[#0F8A5F] text-white shadow-sm'
+                            : 'text-neutral-400 hover:text-white hover:bg-white/5'
                         } ${!hasValidGoogleMapsKey ? 'opacity-40 cursor-not-allowed' : ''}`}
                       >
                         Google Maps {!hasValidGoogleMapsKey ? '(Unavailable)' : ''}
@@ -240,10 +240,10 @@ export default function RadarTab() {
                           setAudioFeedback("🗺️ Map engine set to OpenStreetMap");
                           setTimeout(() => setAudioFeedback(""), 2000);
                         }}
-                        className={`py-1.5 px-0.5 rounded-lg text-[10px] font-bold text-center transition ${
+                        className={`py-1.5 px-0.5 rounded-lg text-xs font-medium text-center transition ${
                           !usingGoogleMaps
-                            ? 'bg-[#00AFEF] text-white shadow-sm'
-                            : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                            ? 'bg-[#0F8A5F] text-white shadow-sm'
+                            : 'text-neutral-400 hover:text-white hover:bg-white/5'
                         }`}
                       >
                         OpenStreetMap (Leaflet)
@@ -254,10 +254,10 @@ export default function RadarTab() {
                   {/* Yes - Add myself to active radar visibility Grid checkbox */}
                   <div className="flex items-center justify-between pt-3 border-t border-neutral-900">
                     <div className="flex items-center space-x-2.5">
-                      <span className="text-[#FFFC00] text-sm select-none">📡</span>
+                      <span className="text-[#0F8A5F] text-sm select-none">📡</span>
                       <div>
-                        <span className="font-bold text-xs block text-zinc-100">Radar Discoverability Mode</span>
-                        <span className="text-[10px] block text-zinc-400 leading-tight">Sync your coordinates on active user radar</span>
+                        <span className="font-medium text-xs block text-neutral-100">Radar Discoverability Mode</span>
+                        <span className="text-xs block text-neutral-400 leading-tight">Sync your coordinates on active user radar</span>
                       </div>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
@@ -274,22 +274,22 @@ export default function RadarTab() {
                           setTimeout(() => setAudioFeedback(""), 2000);
                         }}
                       />
-                      <div className="w-8 h-4 rounded-full peer peer-focus:outline-none relative transition-all duration-200 bg-white/10 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:rounded-full after:h-3 after:w-3 after:transition-all after:bg-[#9CA3AF] peer-checked:bg-[#00AFEF] peer-checked:after:bg-white peer-checked:after:translate-x-4" />
+                      <div className="w-8 h-4 rounded-full peer peer-focus:outline-none relative transition-all duration-200 bg-white/10 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:rounded-full after:h-3 after:w-3 after:transition-all after:bg-[#9CA3AF] peer-checked:bg-[#0F8A5F] peer-checked:after:bg-white peer-checked:after:translate-x-4" />
                     </label>
                   </div>
 
                   {/* Real-time Discoverable Nearby List */}
                   <div className="space-y-2 pt-3 border-t border-neutral-900">
                     <div className="flex justify-between items-center text-xs">
-                      <span className="text-zinc-400 font-extrabold flex items-center space-x-1">
+                      <span className="text-neutral-400 font-semibold flex items-center space-x-1">
                         <span>🙋‍♂️</span>
                         <span>Discoverable Nearby ({filteredNeighbors.filter(a => a.id !== 'nb-myai').length})</span>
                       </span>
-                      <span className="text-[9px] text-[#00AFEF] font-bold animate-pulse uppercase">● Nearby Radar</span>
+                      <span className="text-xs text-[#0F8A5F] font-medium animate-pulse uppercase">● Nearby Radar</span>
                     </div>
                     <div className="max-h-24 overflow-y-auto space-y-1.5 pr-1">
                       {filteredNeighbors.filter(n => n.id !== 'nb-myai').length === 0 ? (
-                        <div className="text-[10px] text-zinc-500 italic text-center py-2">No other users within {radarRadius}m radius.</div>
+                        <div className="text-xs text-neutral-500 italic text-center py-2">No other users within {radarRadius}m radius.</div>
                       ) : (
                         filteredNeighbors.filter(n => n.id !== 'nb-myai').map(nb => (
                           <div 
@@ -311,9 +311,9 @@ export default function RadarTab() {
                               ) : (
                                 <span className="text-xs">{nb.avatarEmoji}</span>
                               )}
-                              <span className="font-bold text-[11px] text-zinc-200 truncate max-w-[140px]">{nb.name}</span>
+                              <span className="font-medium text-xs text-neutral-200 truncate max-w-[140px]">{nb.name}</span>
                             </div>
-                            <span className="text-[10px] font-sans text-[#00AFEF] font-bold">{nb.distanceMeters !== undefined ? `${nb.distanceMeters}m away` : 'Location unknown'}</span>
+                            <span className="text-xs font-sans text-[#0F8A5F] font-medium">{nb.distanceMeters !== undefined ? `${nb.distanceMeters}m away` : 'Location unknown'}</span>
                           </div>
                         ))
                       )}

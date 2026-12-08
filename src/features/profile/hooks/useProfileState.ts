@@ -20,6 +20,7 @@
  */
 import type from 'react';
 import { useState } from 'react';
+import { toLatLng } from '../../maps/coords';
 
 export const initialProfile = (() => {
   try {
@@ -116,10 +117,17 @@ export function useProfileState() {
   // ── moved from src/app/hooks/useNearbyController.ts lines 828-836 ──
 
     const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(() => {
+      // Whatever is in storage is not automatically a coordinate pair. An
+      // older build could have written `{}`, a string, or a partial object,
+      // and google.maps answers that with InvalidValueError: setCenter — the
+      // whole Radar screen fails to paint. Validate, and drop the bad entry
+      // so it cannot come back on the next load.
       try {
         const saved = localStorage.getItem('nearby_last_user_coords');
         if (saved) {
-          return JSON.parse(saved);
+          const parsed = toLatLng(JSON.parse(saved));
+          if (parsed) return parsed;
+          localStorage.removeItem('nearby_last_user_coords');
         }
       } catch (_) {}
       return null;
