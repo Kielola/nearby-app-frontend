@@ -2,12 +2,39 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Nearby</title>
+
+    <!--
+      Before this file had a title, every tab and every home-screen shortcut read
+      the scaffold's placeholder name. Users install this now; the title is the
+      label under the icon.
+    -->
+    <meta
+      name="description"
+      content="Your town in one app: area and interest groups, a marketplace with real sellers, and the people around you."
+    />
+
+    <!-- Installable: the manifest is what makes "Add to Home Screen" open the app
+         full screen with its own icon instead of a browser bookmark. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0F8A5F" />
+    <meta name="color-scheme" content="light" />
+
+    <!-- Android / Chromium -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
+
+    <!-- iOS ignores the manifest for the home-screen icon, so it is declared here
+         as well: Safari will not read `icons` from the manifest. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Nearby" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png" />
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

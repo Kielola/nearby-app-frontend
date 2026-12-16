@@ -13,6 +13,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import App from './app/App.tsx';
 import { queryClient } from './lib/api/queryClient';
 import { AuthProvider } from './features/authentication/context/AuthContext';
+import PwaLayer from './pwa/PwaLayer';
 
 // `/admin` is the moderation desk, not a screen of the app. It shares this
 // bundle and this auth, but it is loaded on demand so the phone build never
@@ -31,6 +32,7 @@ createRoot(document.getElementById('root')!).render(
     ) : (
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
+          <PwaLayer />
           <App />
         </AuthProvider>
       </QueryClientProvider>

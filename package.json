@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "vite build",
+    "build": "vite build && node scripts/pwa-precache.mjs",
     "start": "vite preview",
     "preview": "vite preview",
     "clean": "rm -rf dist",
+    "icons": "python3 scripts/generate-icons.py",
+    "pwa:check": "node scripts/pwa-precache.mjs",
     "lint": "tsc --noEmit",
     "deploy": "npm run build && npx firebase-tools@latest deploy --only hosting",
     "deploy:preview": "npm run build && npx firebase-tools@latest hosting:channel:deploy preview"

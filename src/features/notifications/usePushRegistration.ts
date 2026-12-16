@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { auth } from '../../firebase';
 import { apiRequest } from '../../lib/api/httpClient';
+import { getServiceWorkerRegistrationForPush } from '../../pwa/registerServiceWorker';
 
 const VAPID_KEY = import.meta.env.VITE_FIREBASE_VAPID_KEY as string | undefined;
 
@@ -30,16 +31,12 @@ export function usePushRegistration(enabled: boolean) {
         const { getMessaging, getToken, isSupported } = await import('firebase/messaging');
         if (!(await isSupported())) return;
 
-        const registration = await navigator.serviceWorker.register(
-          `/firebase-messaging-sw.js?${new URLSearchParams({
-            apiKey: import.meta.env.VITE_FIREBASE_API_KEY ?? '',
-            authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ?? '',
-            projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID ?? '',
-            storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ?? '',
-            messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID ?? '',
-            appId: import.meta.env.VITE_FIREBASE_APP_ID ?? '',
-          }).toString()}`,
-        );
+        // The SAME registration the app uses for offline caching. Registering a
+        // second worker for push is what silently broke one of the two: both
+        // want scope "/", so the last call wins and the other's listeners stop
+        // running. See src/pwa/registerServiceWorker.ts.
+        const registration = await getServiceWorkerRegistrationForPush();
+        if (!registration) return;
 
         const token = await getToken(getMessaging(), {
           vapidKey: VAPID_KEY,

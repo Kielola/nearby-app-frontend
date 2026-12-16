@@ -118,6 +118,20 @@
   [headers.values]
     Cache-Control = "no-cache, no-store, must-revalidate"
 
+# The service worker must never be cached by HTTP. It is the one file that
+# decides whether every OTHER file is stale: a worker stuck in a year-long cache
+# means a user can never be updated again, no matter what is deployed. This is
+# also why the precache list is versioned by content hash inside the file.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
 [[headers]]
   for = "/*"
   [headers.values]
