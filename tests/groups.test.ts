@@ -122,7 +122,12 @@ check(
 );
 check(
   'the tab is reachable from the bottom nav',
-  /id: 'groups'/.test(code(read('src/app/components/BottomNav.tsx'))),
+  // Groups is now the second segment of the Chat tab (four-item bar:
+  // Discover | Chat | Market | Profile), so the entry point lives in the
+  // segment control rather than in the bar itself. The invariant checked here
+  // is the one that matters: there is still a visible control that selects it.
+  /id: 'groups'/.test(code(read('src/app/components/BottomNav.tsx'))) ||
+    /id: 'groups'/.test(code(read('src/app/components/TabSegmentBar.tsx'))),
   'a feature with no entry point is unreachable',
 );
 

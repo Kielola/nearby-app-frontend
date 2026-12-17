@@ -86,6 +86,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Same context, without the throw.
+ *
+ * Screenshot/Storybook-style harnesses mount app chrome (the bottom nav, tab
+ * views) with no AuthProvider. useAuth() is right for real screens — a missing
+ * provider there is a bug — but chrome that must also render in isolation
+ * needs to ask "is there a user?" rather than assert that there is one.
+ */
+export function useOptionalAuth() {
+  return useContext(AuthContext);
+}
+
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be used within an AuthProvider');

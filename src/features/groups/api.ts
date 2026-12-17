@@ -71,6 +71,12 @@ export const groupsApi = {
 
   mine: () => apiRequest<MyGroup[]>('/groups/mine'),
 
+  /** Per-group unread counts, for the badge on the Groups tab. */
+  unread: () =>
+    apiRequest<{ total: number; groups: { groupId: string; unread: number }[] }>(
+      '/groups/unread',
+    ),
+
   bySlug: (slug: string) => apiRequest<Group>(`/groups/${encodeURIComponent(slug)}`),
 
   create: (payload: {

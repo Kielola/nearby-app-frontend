@@ -4,6 +4,7 @@ import GroupRoom from '../../features/groups/components/GroupRoom';
 import { groupsApi, type Group } from '../../features/groups/api';
 import { consumeGroupInviteError, consumeOpenGroupSlug } from '../../features/groups/inviteLink';
 import { useNearbyRuntime } from '../context/NearbyRuntimeContext';
+import { useOptionalAuth } from '../../features/authentication/context/AuthContext';
 
 /**
  * The Groups tab.
@@ -13,7 +14,8 @@ import { useNearbyRuntime } from '../context/NearbyRuntimeContext';
  * between tabs.
  */
 export default function GroupsTabView() {
-  const { activeTab, appTheme, currentUser, selectedPreset } = useNearbyRuntime();
+  const { activeTab, appTheme, selectedPreset } = useNearbyRuntime();
+  const appUser = useOptionalAuth()?.appUser ?? null;
   const [openGroup, setOpenGroup] = useState<Group | null>(null);
   const [inviteMessage, setInviteMessage] = useState<string | null>(null);
 
@@ -44,7 +46,13 @@ export default function GroupsTabView() {
               <GroupRoom
                 group={openGroup}
                 isDark={isDark}
-                currentUserId={(currentUser as { id?: string } | null)?.id}
+                // MUST be the API user id (users.id), which is what
+                // group_messages.sender_id stores. `currentUser` is the
+                // Firebase object and its id lives on `.uid`, so the old
+                // `currentUser.id` was always undefined — and every message,
+                // including your own, rendered as somebody else's: left
+                // aligned, grey, with a name label on top.
+                currentUserId={appUser?.id ?? undefined}
                 onBack={() => setOpenGroup(null)}
               />
             ) : (

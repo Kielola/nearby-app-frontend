@@ -1,6 +1,9 @@
+import { useEffect } from 'react';
 import { motion } from 'motion/react';
-import { MapPin, MessageCircle, User, Compass, Users, ShoppingBag } from 'lucide-react';
+import { MessageCircle, User, Compass, ShoppingBag } from 'lucide-react';
 import { useNearbyRuntime } from '../context/NearbyRuntimeContext';
+import { useGroupUnread } from '../../features/groups/hooks/useGroupUnread';
+import { useOptionalAuth } from '../../features/authentication/context/AuthContext';
 
 /**
  * The app's bottom navigation.
@@ -17,13 +20,31 @@ import { useNearbyRuntime } from '../context/NearbyRuntimeContext';
  */
 
 const TABS = [
-  { id: 'radar',   label: 'Radar',   Icon: MapPin,        beep: 350 },
-  { id: 'chat',    label: 'Chat',    Icon: MessageCircle, beep: 380 },
-  { id: 'groups',  label: 'Groups',  Icon: Users,         beep: 388 },
-  { id: 'market',  label: 'Market',  Icon: ShoppingBag,   beep: 392 },
-  { id: 'explore', label: 'Explore', Icon: Compass,       beep: 395 },
-  { id: 'menu',    label: 'Profile', Icon: User,          beep: 410 },
+  { id: 'discover', label: 'Discover', Icon: Compass,     beep: 395 },
+  { id: 'chat',     label: 'Chat',     Icon: MessageCircle, beep: 380 },
+  { id: 'market',   label: 'Market',   Icon: ShoppingBag, beep: 392 },
+  { id: 'menu',     label: 'Profile',  Icon: User,        beep: 410 },
 ] as const;
+
+/**
+ * Which bottom-bar item lights up for a given screen.
+ *
+ * 'radar' and 'explore' are both the Discover tab (Map and Feed segments);
+ * 'chat' and 'groups' are both Chat. The underlying ids stay exactly as they
+ * were, so no screen needed rewriting — only this mapping knows they pair up.
+ */
+function isTabActive(tabId: string, activeTab: string | undefined) {
+  if (tabId === 'discover') return activeTab === 'radar' || activeTab === 'explore';
+  if (tabId === 'chat') return activeTab === 'chat' || activeTab === 'groups';
+  return activeTab === tabId;
+}
+
+/** Where tapping the item should land, preserving the segment you were on. */
+function landingTab(tabId: string, activeTab: string | undefined) {
+  if (tabId === 'discover') return activeTab === 'explore' ? 'explore' : 'radar';
+  if (tabId === 'chat') return activeTab === 'groups' ? 'groups' : 'chat';
+  return tabId;
+}
 
 export default function BottomNav() {
   const {
@@ -35,6 +56,21 @@ export default function BottomNav() {
     appTheme,
     triggerBeep,
   } = useNearbyRuntime();
+
+  const appUser = useOptionalAuth()?.appUser ?? null;
+
+  // Unread group messages. Same idea as the Chat badge, different source: the
+  // Chat count comes from the Firestore-era message store, groups live in
+  // Postgres and report their own total.
+  const { total: groupUnread, refresh: refreshGroupUnread } = useGroupUnread(
+    Boolean(appUser),
+  );
+
+  // Opening or leaving a room marks it read server-side; polling alone would
+  // leave the badge stale for up to 20 s afterwards.
+  useEffect(() => {
+    refreshGroupUnread();
+  }, [activeTab, refreshGroupUnread]);
 
   // `totalUnreadMessages` is typed `unknown` on the runtime object, like most of
   // its payload. Coerce once here rather than casting at each use.
@@ -55,14 +91,15 @@ export default function BottomNav() {
     >
       <div className="flex items-stretch justify-around h-[60px]">
         {TABS.map(({ id, label, Icon, beep }) => {
-          const active = activeTab === id;
-          const badge = id === 'chat' ? unreadTotal : 0;
+          const active = isTabActive(id, activeTab);
+          // Chat now means DMs *and* groups, so one badge carries both totals.
+          const badge = id === 'chat' ? unreadTotal + groupUnread : 0;
 
           return (
             <button
               key={id}
               onClick={() => {
-                setActiveTab(id);
+                setActiveTab(landingTab(id, activeTab));
                 // Leaving the Chat tab means leaving any open thread, otherwise
                 // the list is still hidden behind it when you come back.
                 if (id === 'chat') setSelectedNeighbor(null);

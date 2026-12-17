@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { useNearbyRuntime } from '../context/NearbyRuntimeContext';
 import AppHeaderAndBanners from './AppHeaderAndBanners';
+import TabSegmentBar from './TabSegmentBar';
 import MainTabContent from './MainTabContent';
 import CameraOverlay from './CameraOverlay';
 import ChatRoomOverlay from './ChatRoomOverlay';
@@ -58,6 +59,10 @@ export default function NearbyAppView() {
     <div className="h-screen w-full flex flex-col overflow-hidden bg-[#111315]">
       <div className={`flex flex-col h-screen w-full ${theme.appBg} font-sans antialiased overflow-hidden relative transition-all duration-300`}>
         <AppHeaderAndBanners />
+        {/* Map|Feed and Chats|Groups live here, not inside the screens, so the
+            four-tab bar can hold six destinations without either tab growing a
+            second header of its own. */}
+        <TabSegmentBar />
         <MainTabContent />
         <CameraOverlay />
         <ChatRoomOverlay />
